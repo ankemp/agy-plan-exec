@@ -1,0 +1,12 @@
+{
+  "name": "agy-plan-exec",
+  "displayName": "AGY Plan & Exec",
+  "version": "1.0.0",
+  "description": "End-to-end Antigravity design, planning, and Swarm execution workflow: brainstorming specs, TDD implementation plans, parallel wave execution, sequential queue execution, and brain-artifact rules.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Brainstorm a design spec for a new feature before planning",
+    "Write a bite-sized TDD implementation plan from the approved spec",
+    "Execute the approved implementation plan with /wave-exec"
+  ]
+}
