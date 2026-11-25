@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  readPluginFile,
+  parseFrontmatter,
+  assertLinksResolve,
+  assertNoForbiddenTerms,
+} from './helpers.mjs';
+
+test('writing-plans, wave-exec, and serial-exec frontmatter tiers match invocation modes', () => {
+  const wp = parseFrontmatter(readPluginFile('skills/writing-plans/SKILL.md')).data;
+  assert.equal(wp.name, 'writing-plans');
+  assert.equal(wp['disable-model-invocation'], undefined);
+  assert.ok(wp.description.length > 0 && wp.description.length <= 300);
+
+  for (const name of ['wave-exec', 'serial-exec']) {
+    const fm = parseFrontmatter(readPluginFile(`skills/${name}/SKILL.md`)).data;
+    assert.equal(fm.name, name);
+    assert.equal(fm['disable-model-invocation'], true);
+    assert.equal(fm['argument-hint'], '[plan] [Tasks X-Y]');
+    assert.ok(fm.description.length > 0 && fm.description.length <= 160);
+  }
+});
+
+test('relative links resolve across plan-exec skills and shared SWARM-BOARD.md', () => {
+  for (const rel of [
+    'references/SWARM-BOARD.md',
+    'skills/writing-plans/SKILL.md',
+    'skills/wave-exec/SKILL.md',
+    'skills/serial-exec/SKILL.md',
+  ]) {
+    assertLinksResolve(rel);
+    assertNoForbiddenTerms(rel, [/chore\(wave-/, /chore\(task-/]);
+  }
+  assert.match(readPluginFile('skills/wave-exec/SKILL.md'), /\.\.\/\.\.\/references\/SWARM-BOARD\.md/);
+  assert.match(readPluginFile('skills/serial-exec/SKILL.md'), /\.\.\/\.\.\/references\/SWARM-BOARD\.md/);
+});
+
+test('commit ownership and finalization history are aligned across writing-plans, wave-exec, and serial-exec', () => {
+  const wp = readPluginFile('skills/writing-plans/SKILL.md');
+  const we = readPluginFile('skills/wave-exec/SKILL.md');
+  const se = readPluginFile('skills/serial-exec/SKILL.md');
+
+  // writing-plans keeps Step 5 per-task commit and references native Swarm workers
+  assert.match(wp, /Step 5: Commit/);
+  assert.match(wp, /Swarm/i);
+  assert.doesNotMatch(wp, /isolated subagents/i);
+
+  // wave-exec: workers commit per task; 2+ concurrent editing workers require workspace: "share"; keep commits by default
+  assert.match(we, /workspace:\s*"share"/);
+  assert.match(we, /index\.lock|concurrent editing/i);
+  assert.doesNotMatch(we, /Leave parent git commits/i);
+  assert.match(we, /keep.*per-task commits|preserve.*per-task commits/i);
+  assert.doesNotMatch(we, /equals `1`\) unless separate commits were requested/);
+
+  // serial-exec: workers commit per task; keep commits by default
+  assert.doesNotMatch(se, /Leave git staging\/commits/i);
+  assert.match(se, /keep.*per-task commits|preserve.*per-task commits/i);
+  assert.doesNotMatch(se, /equals `1`, unless separate commits were requested/);
+});
