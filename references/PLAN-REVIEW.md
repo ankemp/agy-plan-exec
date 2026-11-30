@@ -81,7 +81,7 @@ In the Elephant session, read Goldfish 1's **Paraphrase First** output before tr
 
 Classify every finding into one bucket:
 
-- **`FIX`:** Verified defect, contradiction, or ambiguity → patch the plan inline via `edit_file` or `write_file` (keep `ArtifactMetadata` with `RequestFeedback: true` on brain artifacts).
+- **`FIX`:** Verified defect, contradiction, or ambiguity → patch the plan inline via `edit_file` or `write_file`. On brain artifacts, set `ArtifactMetadata` to `UserFacing: false, RequestFeedback: false` while review or a Blocker re-audit is still pending (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
 - **`CONTEST`:** False alarm → cite checkable evidence in the plan or live repository. **Comprehension or paraphrase gaps cannot be contested**—if a fresh reader misread the plan, a Swarm worker will too.
 - **`ESCALATE`:** Resolving the finding requires a product or architectural trade-off unsettled by the spec → pause and present the trade-off to the user before execution.
 
@@ -89,8 +89,9 @@ After applying `FIX` edits:
 
 - **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, or introducing tombstone tests on removals.
 - **Re-Audit Cap:** Run **at most 1 re-audit**, dispatching only the Goldfish lens(es) whose `Blocker` findings were patched. Stop after 1 re-audit; if a residual risk remains and the user accepts it, mark it inline with `[ACK: <reason>]`.
+- **Handoff Presentation:** Only after all dispatched Goldfish lenses (and any Blocker re-audit) have completed—or when halting on unsettled `ESCALATE` items—update the plan's `**Status:**` header line (e.g., `Ready (Goldfish verified)` or `Awaiting decisions (ESCALATE)`) via `edit_file` with `ArtifactMetadata` set to `UserFacing: true, RequestFeedback: true`, and a multi-line `Summary`. This ensures a real diff surfaces the native **Proceed** button even when a re-audit returns `LGTM`.
 
-*Completion criterion:* Every finding is triaged (`FIX`, `CONTEST`, or `ESCALATE`), post-fix Proportion/YAGNI is verified, and at most 1 Blocker re-audit has run.
+*Completion criterion:* Every finding is triaged (`FIX`, `CONTEST`, or `ESCALATE`), post-fix Proportion/YAGNI is verified, at most 1 Blocker re-audit has run, and brain-artifact `UserFacing: true, RequestFeedback: true` is set only on the final `**Status:**` handoff edit after all review subagents finish (or on an `ESCALATE` halt).
 
 ## 4. Inline Assumption Tagging
 

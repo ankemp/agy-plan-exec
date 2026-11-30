@@ -26,6 +26,9 @@ test('brainstorming uses native AGY artifacts, generative_ui, ask_question, and 
   const builderPrompt = readPluginFile('skills/brainstorming/references/builder-check-prompt.md');
 
   assert.match(skill, /<appDataDir>\/brain\/<conversation-id>\/design_spec\.md/);
+  assert.match(skill, /\*\*Status:\*\*/);
+  assert.match(skill, /UserFacing:\s*false/);
+  assert.match(skill, /RequestFeedback:\s*false/);
   assert.match(skill, /RequestFeedback:\s*true/);
   assert.match(skill, /generative_ui/);
   assert.match(skill, /ask_question/);

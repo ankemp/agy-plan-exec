@@ -18,7 +18,10 @@ test('rules/AGENTS.md carries portable Pre-Flight Skill and Plan Artifact protoc
   assert.match(raw, /writing-plans/);
   assert.match(raw, /<appDataDir>\/brain\/<conversation-id>\/implementation_plan\.md/);
   assert.match(raw, /<appDataDir>\/brain\/<conversation-id>\/design_spec\.md/);
+  assert.match(raw, /UserFacing:\s*false/);
+  assert.match(raw, /RequestFeedback:\s*false/);
   assert.match(raw, /RequestFeedback:\s*true/);
+  assert.match(raw, /never in the same turn as dispatching a review subagent/i);
   assert.match(raw, /\/wave-exec/);
   assert.match(raw, /\/serial-exec/);
   assertNoForbiddenTerms('rules/AGENTS.md', [

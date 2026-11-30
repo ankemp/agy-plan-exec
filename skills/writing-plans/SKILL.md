@@ -14,6 +14,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 **Context:** At execution time, `/wave-exec` automatically provisions isolated `"share"` workspaces for concurrent multi-worker waves (no manual git worktree setup required).
 
 **Save plans to:** `<appDataDir>/brain/<conversation-id>/implementation_plan.md`
+- Write the initial draft and all in-review `FIX` edits with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the native **Proceed** button stays hidden until verification finishes.
 - (User preferences for plan location override this default)
 
 ## Scope Check
@@ -55,6 +56,8 @@ independently verifiable deliverable.
 # [Feature Name] Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use /wave-exec (recommended) or /serial-exec to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Status:** Draft (verification pending)
 
 **Goal:** [One sentence describing what this builds]
 
@@ -177,11 +180,11 @@ opposite failure, and plan verification catches both.
 
 ## Plan Verification
 
-After writing the complete plan, evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
+Write the initial plan and every in-review edit with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the **Proceed** button does not appear while verification is running. After writing the complete plan, evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
 
 ### Small / Routine Plans (below all Adaptive Gate thresholds)
 
-Run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline, and note in the handoff that `/plan-review` is available on demand:
+Run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline (still `UserFacing: false, RequestFeedback: false`), and note in the handoff that `/plan-review` is available on demand:
 
 **1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? Add a task for any uncovered requirement.
 
@@ -199,13 +202,15 @@ Triggered automatically when the plan has `>= 3` tasks, `>= 2` production code f
 
 1. Run a quick inline pass on **Spec coverage** (#1) and **Review Focus** (#4).
 2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both fresh read-only `research` subagents in parallel via `invoke_subagent` (**Goldfish 1: Readiness & Comprehension** and **Goldfish 2: Codebase Reality**), enforcing its fail-closed retry/`not run` status rule.
-3. Triage every finding (`FIX`, `CONTEST`, or `ESCALATE`) per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), applying verified `FIX` edits inline.
+3. Triage every finding (`FIX`, `CONTEST`, or `ESCALATE`) per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), applying verified `FIX` edits inline with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }`.
 4. Re-run the **Proportion / YAGNI** check (#5) after applying fixes so patches stay tight rather than bloating into transcripts or speculative abstractions.
-5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched.
+5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched. Keep `UserFacing: false, RequestFeedback: false` until the re-audit returns (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
 
 ## Execution Handoff
 
-After saving and verifying the plan, link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If the Goldfish review surfaced any `ESCALATE` trade-offs, `CONTEST` calls, or `not run` reviewer status, summarize them concisely above the execution choice; when only the inline self-review ran, mention that `/plan-review` is available on demand. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
+Only after verification completes (inline self-review, or Goldfish review plus any Blocker re-audit) — or when pausing on unsettled `ESCALATE` decisions — update the plan's `**Status:**` header line via `edit_file` (e.g., `Ready (Goldfish verified)`, `Ready (inline self-review passed)`, or `Awaiting decisions (ESCALATE)`) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`. This single handoff edit produces a real diff and surfaces the native **Proceed** button only once all reviewers have returned.
+
+Then link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If the Goldfish review surfaced any `ESCALATE` trade-offs, `CONTEST` calls, or `not run` reviewer status, summarize them concisely above the execution choice; when only the inline self-review ran, mention that `/plan-review` is available on demand. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
 
 - **`/wave-exec`** — Dispatches native Swarm workers in dependency waves, provisioning isolated `"share"` workspaces for concurrent multi-worker waves (and `"inherit"` for single-worker waves) and gating integration after each wave. Best when multiple tasks can run in parallel.
 - **`/serial-exec`** — Dispatches one native Swarm worker per task in sequence on the parent working copy (`workspace: "inherit"`), with each worker committing its own task changes cleanly. Best when tasks are tightly coupled or touch overlapping files.

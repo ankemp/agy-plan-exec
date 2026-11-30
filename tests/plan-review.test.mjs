@@ -55,6 +55,9 @@ test('references/PLAN-REVIEW.md defines adaptive gate, dual isolated Goldfish le
   assert.match(doc, /comprehension.*cannot be contested|never contest.*comprehension/i);
   assert.match(doc, /Proportion|YAGNI/i);
   assert.match(doc, /max(?:imum)? 1 re-audit|at most 1 re-audit/i);
+  assert.match(doc, /UserFacing:\s*false,\s*RequestFeedback:\s*false/);
+  assert.match(doc, /\*\*Status:\*\*/);
+  assert.match(doc, /UserFacing:\s*true,\s*RequestFeedback:\s*true/);
 });
 
 test('skills/plan-review/SKILL.md meets user-invoked frontmatter tier and delegates to PLAN-REVIEW.md', () => {
@@ -73,6 +76,9 @@ test('skills/plan-review/SKILL.md meets user-invoked frontmatter tier and delega
   assert.match(raw, /implementation_plan\.md/);
   assert.match(raw, /invoke_subagent/);
   assert.match(raw, /Reviewer Status/i);
+  assert.match(raw, /UserFacing:\s*false/);
+  assert.match(raw, /RequestFeedback:\s*false/);
+  assert.match(raw, /\*\*Status:\*\*/);
   assert.match(raw, /RequestFeedback:\s*true/);
   assert.match(raw, /\/wave-exec/);
   assert.match(raw, /\/serial-exec/);

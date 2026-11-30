@@ -246,13 +246,23 @@ or two each and goes straight to your human partner, without the
 builder check.
 
 **Where it goes:** write the design doc strictly as an Antigravity brain
-artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` with
-`ArtifactMetadata` set to `UserFacing: true`, `RequestFeedback: true`,
-and a multi-line `Summary`. Setting `RequestFeedback: true` renders the
-native **Proceed** button so your human partner can review and approve
-the spec directly in chat. Keep the workspace git tree completely clean:
-never write specs into `docs/plans/` or `docs/superpowers/`, and never
-commit design specs to the repository.
+artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` with a
+`**Status:**` header line right below the title. Keep the workspace git
+tree completely clean: never write specs into `docs/plans/` or
+`docs/superpowers/`, and never commit design specs to the repository.
+
+- **Small change (no builder check):** write `**Status:** Ready` with
+  `ArtifactMetadata` set to `UserFacing: true`, `RequestFeedback: true`,
+  and a multi-line `Summary` so the native **Proceed** button renders
+  immediately for approval.
+- **Project (with builder check):** write the initial draft with
+  `**Status:** Draft (builder check pending)` and `ArtifactMetadata` set
+  to `UserFacing: false`, `RequestFeedback: false` while the builder
+  check runs (never set `RequestFeedback: true` in the same turn as
+  dispatching the builder check subagent). Flip `**Status:**` to `Ready`
+  with `UserFacing: true`, `RequestFeedback: true`, and a multi-line
+  `Summary` only when handing the finalized spec over to your human
+  partner.
 
 **Builder check** (for a project): dispatch a fresh `research` subagent
 via `invoke_subagent` using
@@ -271,11 +281,13 @@ Sort what the builder asks into three piles:
   what gets built.
 
 Bring the "theirs" pile in one message, most important first. Update
-`<appDataDir>/brain/<conversation-id>/design_spec.md` with their answers,
-then present the artifact (`RequestFeedback: true`) with a short list of
-the calls you made so they can check those while reading. That's the
-only round of questions the check produces. If subagent dispatch is
-unavailable, read the document as that builder yourself.
+`<appDataDir>/brain/<conversation-id>/design_spec.md` with their answers
+and flip `**Status:**` to `Ready` via `edit_file` with `ArtifactMetadata`
+set to `UserFacing: true`, `RequestFeedback: true`, and a multi-line
+`Summary`, alongside a short list of the calls you made so they can check
+those while reading. That's the only round of questions the check
+produces. If subagent dispatch is unavailable, read the document as that
+builder yourself.
 
 <HARD-GATE>
 Nothing gets built until your human partner approves the design doc
