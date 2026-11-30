@@ -38,7 +38,7 @@ If a section is too vague to paraphrase accurately, record a Blocker finding.
 Step 2 — Audit Material Readiness:
 - Zero-Decision Rule: Verify a single-task Swarm worker can implement each task without making unstated design, API, schema, or edge-case choices.
 - Interface consistency: Check Consumes/Produces signatures, file paths, and types across tasks.
-- Spec coverage & failure modes: Check missing requirements from [SPEC_PATH], uncovered failure paths, and inline [UNVERIFIED] tags.
+- Spec coverage & active tests: Check missing requirements from [SPEC_PATH], uncovered failure paths, inline [UNVERIFIED] tags, and tombstone tests (`Major`: tests whose sole purpose is asserting deleted files, symbols, or retired behavior stay absent rather than verifying an active ongoing contract).
 - Skip any item explicitly marked [ACK: ...].
 
 Output contract (binary, material-only):
@@ -56,7 +56,7 @@ Read [PLAN_PATH] and inspect the live codebase using read-only inspection tools 
 
 Audit against live code:
 - Contradicts the Code (`Blocker`): Plan claims about existing behavior, signatures, types, imports, or line ranges that disagree with current files.
-- Non-Existent References (`Blocker`): Existing `Modify:` paths, symbols, helpers, or tests cited as present that do not exist on disk.
+- Non-Existent References (`Blocker`): Existing `Modify:` or `Delete:` paths, symbols, helpers, or tests cited as present that do not exist on disk.
 - Proposed `Create:` files are not findings—apply missing-reference checks strictly to existing files and symbols.
 - Reinvented utilities (`Major`): Existing repo helpers, patterns, or test utilities the plan duplicates unnecessarily.
 - Skip any item explicitly marked [ACK: ...].
@@ -87,7 +87,7 @@ Classify every finding into one bucket:
 
 After applying `FIX` edits:
 
-- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts or adding speculative abstractions.
+- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, or introducing tombstone tests on removals.
 - **Re-Audit Cap:** Run **at most 1 re-audit**, dispatching only the Goldfish lens(es) whose `Blocker` findings were patched. Stop after 1 re-audit; if a residual risk remains and the user accepts it, mark it inline with `[ACK: <reason>]`.
 
 *Completion criterion:* Every finding is triaged (`FIX`, `CONTEST`, or `ESCALATE`), post-fix Proportion/YAGNI is verified, and at most 1 Blocker re-audit has run.

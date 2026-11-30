@@ -33,7 +33,7 @@ For the active task in the queue:
 2. **Scoped public brief** (the worker's only initial context):
    - **Task scope**: Plan path, `Global Constraints`, and its single assigned task (`Files`, `Interfaces`, `Steps`).
    - **Upstream handoff**: For Tasks > 1, cite the prior `<task-sha>` and `git diff --stat <prev-sha>..<task-sha>` so the worker inspects concrete `Produces` interfaces on disk.
-   - **Scope boundary & task commit**: Edit only listed task files, run task-scoped red-green verification, and commit task changes cleanly per the plan's commit step (Step 5) before posting done.
+   - **Scope boundary & task commit**: Edit only listed task files, run the task's planned verification, and commit task changes cleanly per the plan's commit step before posting done.
    - **Coordinator-owned state**: Leave `implementation_plan.md` checkboxes (`- [x]`), `view.json`, and external task-board commands to the Queue Coordinator.
    - **Return contract**: Post `@coordinator [done] <summary>` with touched files, task commit SHA, exact verification output, `Produces` confirmation, and `Screenshot: <abs-path> | <caption>` lines for visual/UI tasks only (per `SWARM-BOARD.md`).
 3. **Sync Overview & wait** (Tasks > 1): Update `view.json` (active task `"active"`, advance `phase`, `as_of_seq` to head) and sleep with `swarm_wait{since: <last-seen-seq>}`.
@@ -45,7 +45,7 @@ For the active task in the queue:
 
 When the active task worker reports completion:
 
-1. **Read & gate**: Call `read_board{since: <last-seen-seq>}`, record the worker's `#seq`, and verify its test output, `Produces` contract, clean working tree (`git status --porcelain` empty), and that `HEAD` advanced with the worker's task commit. If uncommitted files remain or tests are red, message `@<roster-name>` via `post_message` to finish committing/repairing and re-verify before advancing.
+1. **Read & gate**: Call `read_board{since: <last-seen-seq>}`, record the worker's `#seq`, and verify its verification output, `Produces` contract, clean working tree (`git status --porcelain` empty), and that `HEAD` advanced with the worker's task commit. If uncommitted files remain or verification is red, message `@<roster-name>` via `post_message` to finish committing/repairing and re-verify before advancing.
 2. **Record & check off**: Record `<task-sha>` from `git rev-parse HEAD` (do not create a separate task checkpoint commit), update external task-board state (if applicable), and check off the task (`- [x]`) in `implementation_plan.md` (`ArtifactMetadata`: `RequestFeedback: false`, `UserFacing: true`).
 3. **Retire & sync**: Retire the completed worker via `swarm{action:"kill", name:"<roster-name>"}` (`fork` still works from retired history if Task N+1 needs it), post a gate-pass summary citing `#seq` and `<task-sha>` via `post_message` with zero `@` mentions, and sync `view.json` (task `"done"`, commit SHA / verification `note`, `refs: [{"seq": <seq>}]`, `as_of_seq` to head).
 4. Advance to Section 2 for the next queued task.

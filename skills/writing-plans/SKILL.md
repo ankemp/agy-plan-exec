@@ -22,7 +22,7 @@ If the spec covers multiple independent subsystems, it should have been broken i
 
 ## File Structure
 
-Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
+Before defining tasks, map out which files will be created, modified, or deleted and what each one is responsible for. This is where decomposition decisions get locked in.
 
 - Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
 - You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
@@ -33,21 +33,19 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
+A task is the smallest unit that carries its own verification cycle and is worth a
 fresh reviewer's gate. When drawing task boundaries: fold setup,
 configuration, scaffolding, and documentation steps into the task whose
 deliverable needs them; split only where a reviewer could meaningfully
 reject one task while approving its neighbor. Each task ends with an
-independently testable deliverable.
+independently verifiable deliverable.
 
 ## Step Granularity
 
-**Each step is one action with a checkable result:**
-- "Write the failing test" - step
-- "Run it to make sure it fails" - step
-- "Implement the minimal code to make the test pass" - step
-- "Run the tests and make sure they pass" - step
-- "Commit" - step
+**Each step is one action with a checkable result.** Match the cycle to the task:
+
+- **Behavior added or changed (red-green):** Write the failing test → Run to verify it fails → Implement minimal code → Run to verify it passes → Commit.
+- **Pure removal (prune-verify):** Prune obsolete tests → Delete target code/files and references → Run reference, build, and existing-suite checks → Commit.
 
 ## Plan Document Header
 
@@ -98,6 +96,7 @@ owns the code, in that task's own step style.]
 **Files:**
 - Create: `exact/path/to/file.py`
 - Modify: `exact/path/to/existing.py:123-145`
+- Delete: `exact/path/to/obsolete.py` (when removing files)
 - Test: `tests/exact/path/to/test.py`
 
 **Interfaces:**
@@ -137,6 +136,17 @@ git add tests/path/test.py src/path/file.py
 git commit -m "feat: add specific feature"
 ```
 ````
+
+### Removal Tasks (Code, File, or Feature Deletion)
+
+When a task removes code without adding new behavior, replace Steps 1–5 with:
+
+- [ ] **Step 1: Prune obsolete tests** — delete tests specifying the removed behavior and update surviving tests whose expectations changed.
+- [ ] **Step 2: Delete target code/files and references** — delete `Delete:` paths and clean up imports/callers in `Modify:` files.
+- [ ] **Step 3: Verify clean removal** — run a zero-reference check, build/typecheck, and the affected test suite (`Expected: PASS`).
+- [ ] **Step 4: Commit**
+
+Tests specify **active requirements**, not deletion history. Add an absence test only when absence is an ongoing contract (security/privacy boundary, explicit `404`/`410`/error contract, or lint/architecture rule) — never add a **tombstone test** just to assert deleted code stays deleted.
 
 ## What a Step Contains
 
@@ -181,7 +191,7 @@ Run this 5-point inline self-review checklist yourself (no subagent dispatch), f
 
 **4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous. Confirm removal tasks prune obsolete tests and run reference/build/suite checks rather than adding tombstone tests.
 
 ### Substantial Plans (any Adaptive Gate threshold met)
 

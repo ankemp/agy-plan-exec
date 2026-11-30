@@ -75,3 +75,22 @@ test('writing-plans integrates adaptive Goldfish review via shared PLAN-REVIEW.m
   assert.match(wp, /\/plan-review/);
   assert.match(wp, /Proportion/i);
 });
+
+test('plan-exec skills support prune-verify removal tasks without tombstone tests', () => {
+  const wp = readPluginFile('skills/writing-plans/SKILL.md');
+  const we = readPluginFile('skills/wave-exec/SKILL.md');
+  const se = readPluginFile('skills/serial-exec/SKILL.md');
+
+  // writing-plans defines Delete:, prune-verify removal steps, active-contract rule, and tombstone test guardrail
+  assert.match(wp, /Delete:/);
+  assert.match(wp, /Prune obsolete tests/i);
+  assert.match(wp, /tombstone test/i);
+  assert.match(wp, /active requirements|ongoing contract/i);
+
+  // wave-exec and serial-exec defer to planned verification and track Delete files
+  assert.match(we, /`Delete`/);
+  assert.match(we, /planned verification/i);
+  assert.doesNotMatch(we, /task-scoped red-green verification/i);
+  assert.match(se, /planned verification/i);
+  assert.doesNotMatch(se, /task-scoped red-green verification/i);
+});

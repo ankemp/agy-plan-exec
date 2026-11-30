@@ -9,9 +9,9 @@ Act as the **Wave Coordinator** in this parent session: route waves, drive nativ
 
 ## 1. Wave Routing, Swarm Init & Wave 1 Launch (Turn 1)
 
-Record the starting commit SHA (`git rev-parse HEAD` as `<base-sha>`). Read `implementation_plan.md` (in the current brain directory unless a path is supplied) and inspect each in-scope task's `Files` (`Create`, `Modify`, `Test`) and `Interfaces` (`Consumes`, `Produces`) to partition the work into ordered waves:
+Record the starting commit SHA (`git rev-parse HEAD` as `<base-sha>`). Read `implementation_plan.md` (in the current brain directory unless a path is supplied) and inspect each in-scope task's `Files` (`Create`, `Modify`, `Delete`, `Test`) and `Interfaces` (`Consumes`, `Produces`) to partition the work into ordered waves:
 
-- **Single-worker waves (1 editing task, e.g., foundation or finalization):** `workspace: "inherit"` — worker edits the parent working copy and commits its task changes cleanly per the plan's Step 5 before posting done.
+- **Single-worker waves (1 editing task, e.g., foundation or finalization):** `workspace: "inherit"` — worker edits the parent working copy and commits its task changes cleanly per the plan's commit step before posting done.
 - **Multi-worker concurrent waves (2+ editing tasks, disjoint or shared files):** Tasks whose `Consumes` and runtime/test dependencies are satisfied by earlier waves. `workspace: "share"` is **mandatory** so concurrent `git add`/`git commit` calls never race on `.git/index.lock`; each worker edits its own working copy and commits its task commit(s) locally before reporting done. (Read-only `verifier` / `monitor` roles still use `workspace: "inherit"`.)
 
 Assign each task a lowercase job-based **roster name** (`[a-z0-9-_]`, <= 24 chars; reserve `all` and `coordinator`). Group homogeneous parallel slices sharing one brief into a single sharded pool (`name` + `tasks: [...]`).
@@ -39,7 +39,7 @@ Read [`SWARM-BOARD.md`](../../references/SWARM-BOARD.md) and execute the Turn 1 
 3. **Scoped public brief** (each fresh worker sees only its brief):
    - **Task scope**: Plan path, `Global Constraints`, and the worker's single assigned task (`Files`, `Interfaces`, `Steps`).
    - **Upstream handoff**: For Waves > 1, include the prior `<wave-sha>` and `git diff --stat <prev-sha>..<wave-sha>` so workers inspect concrete `Produces` interfaces on disk.
-   - **Scope & coordinator-owned state**: Edit only listed task files, run task-scoped red-green verification, and commit task changes cleanly per the plan's commit step (Step 5) before posting done. Leave share-branch landing, `implementation_plan.md` checkboxes, `view.json`, and external task-board commands to the Wave Coordinator.
+   - **Scope & coordinator-owned state**: Edit only listed task files, run the task's planned verification, and commit task changes cleanly per the plan's commit step before posting done. Leave share-branch landing, `implementation_plan.md` checkboxes, `view.json`, and external task-board commands to the Wave Coordinator.
    - **Return contract**: Post `@coordinator [done] <summary>` (or `@verifier` in verifier loops) with touched files, task commit SHA(s) (and share branch when using `"share"`), exact verification output, `Produces` confirmation, and `Screenshot: <abs-path> | <caption>` lines (per `SWARM-BOARD.md`) for visual/UI tasks only.
 4. **Sync & wait (Waves > 1)**: After `swarm{action:"add"}`, update `view.json` (active wave workstreams `"active"`, advance `phase`, `as_of_seq` to head) and sleep with `swarm_wait{since: <last-seen-seq>}`.
 5. **Correction & warm recovery**: Reply to failing verification or `Produces` mismatches via `post_message{text: "@<roster-name> <exact failure output>"}` (up to 2 warm retries). Replace a looping worker via `swarm{action:"kill"}` + `swarm{action:"add", name: "<roster-name>-2"}` (pass `fork: "<roster-name>"` only when warm history helps). On quota exhaustion (`[quota]` warning or error), follow `SWARM-BOARD.md`'s warm hot-swap (`swarm{action:"models"}` then `swarm{action:"model"}` once `waiting`), preserving history instead of killing.

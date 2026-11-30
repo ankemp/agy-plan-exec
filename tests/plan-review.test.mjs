@@ -27,16 +27,18 @@ test('references/PLAN-REVIEW.md defines adaptive gate, dual isolated Goldfish le
   assert.match(doc, /invoke_subagent/);
   assert.match(doc, /research/);
 
-  // Goldfish 1: Readiness & Comprehension — strict no-repo isolation + Paraphrase First + Zero-Decision
+  // Goldfish 1: Readiness & Comprehension — strict no-repo isolation + Paraphrase First + Zero-Decision + tombstone tests
   assert.match(doc, /Readiness & Comprehension/);
   assert.match(doc, /Paraphrase First/i);
   assert.match(doc, /Zero-Decision/i);
   assert.match(doc, /do not browse|no repository|plan.*spec only|without.*codebase/i);
+  assert.match(doc, /tombstone tests/i);
 
-  // Goldfish 2: Codebase Reality — live code verification + proposed Create: files guardrail
+  // Goldfish 2: Codebase Reality — live code verification + Delete: existence + proposed Create: files guardrail
   assert.match(doc, /Codebase Reality/);
   assert.match(doc, /Contradicts the Code/i);
   assert.match(doc, /Non-Existent References/i);
+  assert.match(doc, /`Delete:`/);
   assert.match(doc, /Create:.*not findings|Proposed.*not findings/i);
 
   // Binary material-only contract + fail-closed reviewer status
