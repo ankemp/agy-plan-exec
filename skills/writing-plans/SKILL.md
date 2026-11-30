@@ -154,18 +154,26 @@ of step carries what makes it unambiguous and nothing more:
   passed.
 - **A reference to another task:** that task's Interfaces block says what
   to use; the plan does not repeat that task's code.
+- **Unverified assumptions:** mark any unverified external contract, API
+  behavior, or runtime assumption inline with `[UNVERIFIED]` (plus what needs
+  verifying); replace or annotate it with `[ACK: <reason>]` if the user
+  accepts the risk during review.
 
 A plan is the set of decisions the implementer cannot make alone. A plan
 longer than the code it describes has written the code instead. Lines that
 decide nothing ("TBD", "handle edge cases", "add appropriate validation",
 "write tests for the above", a type or function no task defines) are the
-opposite failure, and the self-review catches both.
+opposite failure, and plan verification catches both.
 
-## Self-Review
+## Plan Verification
 
-After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
+After writing the complete plan, evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
 
-**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
+### Small / Routine Plans (below all Adaptive Gate thresholds)
+
+Run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline, and note in the handoff that `/plan-review` is available on demand:
+
+**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? Add a task for any uncovered requirement.
 
 **2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
 
@@ -175,11 +183,19 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
-If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
+### Substantial Plans (any Adaptive Gate threshold met)
+
+Triggered automatically when the plan has `>= 3` tasks, `>= 2` production code files, public API/schema/migration changes, concurrency/async/shared-state logic, or any `[UNVERIFIED]` tag:
+
+1. Run a quick inline pass on **Spec coverage** (#1) and **Review Focus** (#4).
+2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both fresh read-only `research` subagents in parallel via `invoke_subagent` (**Goldfish 1: Readiness & Comprehension** and **Goldfish 2: Codebase Reality**), enforcing its fail-closed retry/`not run` status rule.
+3. Triage every finding (`FIX`, `CONTEST`, or `ESCALATE`) per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), applying verified `FIX` edits inline.
+4. Re-run the **Proportion / YAGNI** check (#5) after applying fixes so patches stay tight rather than bloating into transcripts or speculative abstractions.
+5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched.
 
 ## Execution Handoff
 
-After saving and self-reviewing the plan, link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
+After saving and verifying the plan, link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If the Goldfish review surfaced any `ESCALATE` trade-offs, `CONTEST` calls, or `not run` reviewer status, summarize them concisely above the execution choice; when only the inline self-review ran, mention that `/plan-review` is available on demand. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
 
 - **`/wave-exec`** — Dispatches native Swarm workers in dependency waves, provisioning isolated `"share"` workspaces for concurrent multi-worker waves (and `"inherit"` for single-worker waves) and gating integration after each wave. Best when multiple tasks can run in parallel.
 - **`/serial-exec`** — Dispatches one native Swarm worker per task in sequence on the parent working copy (`workspace: "inherit"`), with each worker committing its own task changes cleanly. Best when tasks are tightly coupled or touch overlapping files.

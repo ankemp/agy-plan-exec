@@ -58,3 +58,20 @@ test('commit ownership and finalization history are aligned across writing-plans
   assert.match(se, /keep.*per-task commits|preserve.*per-task commits/i);
   assert.doesNotMatch(se, /equals `1`, unless separate commits were requested/);
 });
+
+test('writing-plans integrates adaptive Goldfish review via shared PLAN-REVIEW.md and inline assumption tags', () => {
+  const wp = readPluginFile('skills/writing-plans/SKILL.md');
+
+  assertLinksResolve('skills/writing-plans/SKILL.md');
+  assertNoForbiddenTerms('skills/writing-plans/SKILL.md', [
+    /\bAgent tool\b/,
+    /\bspawn_agent\b/,
+    /\bisolated subagents\b/i,
+  ]);
+  assert.match(wp, /\.\.\/\.\.\/references\/PLAN-REVIEW\.md/);
+  assert.match(wp, /\[UNVERIFIED\]/);
+  assert.match(wp, /\[ACK:/);
+  assert.match(wp, /Adaptive Gate|adaptive gate/i);
+  assert.match(wp, /\/plan-review/);
+  assert.match(wp, /Proportion/i);
+});
