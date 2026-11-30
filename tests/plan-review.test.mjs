@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  readPluginFile,
+  assertLinksResolve,
+  assertNoForbiddenTerms,
+} from './helpers.mjs';
+
+const EXTRA_FORBIDDEN = [/\bAgent tool\b/, /\bspawn_agent\b/, /\bisolated subagents\b/i];
+
+test('references/PLAN-REVIEW.md defines adaptive gate, dual isolated Goldfish lenses, triage, bloat guard, and re-audit cap', () => {
+  const doc = readPluginFile('references/PLAN-REVIEW.md');
+
+  assertLinksResolve('references/PLAN-REVIEW.md');
+  assertNoForbiddenTerms('references/PLAN-REVIEW.md', EXTRA_FORBIDDEN);
+
+  // Adaptive gate thresholds and inline assumption tags
+  assert.match(doc, /## 1\. Adaptive Gate/);
+  assert.match(doc, /3 tasks|>= 3|3 or more/i);
+  assert.match(doc, /2 production|>= 2/i);
+  assert.match(doc, /\[UNVERIFIED\]/);
+  assert.match(doc, /\[ACK:/);
+
+  // Dual Goldfish dispatch via invoke_subagent with fresh research subagents
+  assert.match(doc, /## 2\. Dual Goldfish Dispatch/);
+  assert.match(doc, /invoke_subagent/);
+  assert.match(doc, /research/);
+
+  // Goldfish 1: Readiness & Comprehension — strict no-repo isolation + Paraphrase First + Zero-Decision
+  assert.match(doc, /Readiness & Comprehension/);
+  assert.match(doc, /Paraphrase First/i);
+  assert.match(doc, /Zero-Decision/i);
+  assert.match(doc, /do not browse|no repository|plan.*spec only|without.*codebase/i);
+
+  // Goldfish 2: Codebase Reality — live code verification + proposed Create: files guardrail
+  assert.match(doc, /Codebase Reality/);
+  assert.match(doc, /Contradicts the Code/i);
+  assert.match(doc, /Non-Existent References/i);
+  assert.match(doc, /Create:.*not findings|Proposed.*not findings/i);
+
+  // Binary material-only contract + fail-closed reviewer status
+  assert.match(doc, /LGTM/);
+  assert.match(doc, /Blocker/);
+  assert.match(doc, /Major/);
+  assert.match(doc, /not run/i);
+
+  // Anti-bias triage, post-fix bloat guard, and max 1 re-audit cap
+  assert.match(doc, /## 3\. Triage, Bloat Guard & Re-Audit Cap/);
+  assert.match(doc, /\bFIX\b/);
+  assert.match(doc, /\bCONTEST\b/);
+  assert.match(doc, /\bESCALATE\b/);
+  assert.match(doc, /comprehension.*cannot be contested|never contest.*comprehension/i);
+  assert.match(doc, /Proportion|YAGNI/i);
+  assert.match(doc, /max(?:imum)? 1 re-audit|at most 1 re-audit/i);
+});
