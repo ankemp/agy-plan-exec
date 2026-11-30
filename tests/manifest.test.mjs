@@ -44,10 +44,12 @@ test('README.md documents workflow, components, install/dev/verify flows, and mi
   for (const component of [
     'brainstorming',
     'writing-plans',
+    'plan-review',
     'wave-exec',
     'serial-exec',
     'rules/AGENTS.md',
     'references/SWARM-BOARD.md',
+    'references/PLAN-REVIEW.md',
   ]) {
     assert.ok(readme.includes(component), `README.md must document ${component}`);
   }

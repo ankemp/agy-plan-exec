@@ -1,16 +1,18 @@
 # AGY Plan & Exec (`agy-plan-exec`)
 
-An end-to-end, pure-Markdown Antigravity plugin for structured design, planning, and native Swarm execution. It connects a four-stage workflow—`brainstorming` (`design_spec.md`) → `writing-plans` (`implementation_plan.md`) → `/wave-exec` (parallel dependency waves) or `/serial-exec` (sequential task queue)—backed by always-on brain-artifact rules so specs and plans render with the native **Proceed** button while keeping target project repositories clean.
+An end-to-end, pure-Markdown Antigravity plugin for structured design, planning, and native Swarm execution. It connects a structured workflow—`brainstorming` (`design_spec.md`) → `writing-plans` (`implementation_plan.md`) → optional `/plan-review` (fresh-context Goldfish verification) → `/wave-exec` (parallel dependency waves) or `/serial-exec` (sequential task queue)—backed by always-on brain-artifact rules so specs and plans render with the native **Proceed** button while keeping target project repositories clean.
 
 ## Workflow & Components
 
 | Component | Invocation | Role | File |
 | --- | --- | --- | --- |
 | `brainstorming` | Model-invoked | Socratic design exploration using native visuals (`generative_ui`), structured choices (`ask_question`), and a fresh `research` builder check (`references/builder-check-prompt.md`) to produce an approved `design_spec.md` brain artifact. | [`skills/brainstorming/SKILL.md`](skills/brainstorming/SKILL.md) |
-| `writing-plans` | Model-invoked | Turns an approved spec or requirements into bite-sized TDD tasks with `Consumes`/`Produces` interfaces, inlined verification commands, and Step 5 per-task commits in `implementation_plan.md`. | [`skills/writing-plans/SKILL.md`](skills/writing-plans/SKILL.md) |
+| `writing-plans` | Model-invoked | Turns an approved spec or requirements into bite-sized TDD tasks with `Consumes`/`Produces` interfaces, inlined verification commands, adaptive Goldfish verification, and Step 5 per-task commits in `implementation_plan.md`. | [`skills/writing-plans/SKILL.md`](skills/writing-plans/SKILL.md) |
+| `/plan-review` | User-invoked (`/plan-review`) | Runs fresh-context Goldfish reviews (Readiness & Comprehension + Codebase Reality) on any implementation plan on demand. | [`skills/plan-review/SKILL.md`](skills/plan-review/SKILL.md) |
 | `/wave-exec` | User-invoked (`/wave-exec`) | Executes an implementation plan in dependency waves via native Swarm workers (`workspace: "share"` mandatory for 2+ concurrent editing workers), landing worker-owned per-task commits and keeping them by default. | [`skills/wave-exec/SKILL.md`](skills/wave-exec/SKILL.md) |
 | `/serial-exec` | User-invoked (`/serial-exec`) | Executes an implementation plan sequentially task-by-task via native Swarm workers on the parent working copy, preserving worker-owned per-task commits by default. | [`skills/serial-exec/SKILL.md`](skills/serial-exec/SKILL.md) |
 | Planning Rules | Always-on | Enforces `Pre-Flight Skill Protocol` and `Plan Artifact Protocol` (`design_spec.md` and `implementation_plan.md` under `<appDataDir>/brain/<conversation-id>/` with `RequestFeedback: true`). | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| Plan Review Reference | Shared reference | Single source of truth for adaptive gating, dual Goldfish reviewer prompts, `FIX`/`CONTEST`/`ESCALATE` triage, post-fix YAGNI guard, and inline `[UNVERIFIED]`/`[ACK:]` tags shared by `writing-plans` and `/plan-review`. | [`references/PLAN-REVIEW.md`](references/PLAN-REVIEW.md) |
 | Swarm Board Reference | Shared reference | Single source of truth for native Swarm startup, `view.json` Swarm Overview state, board conventions, and warm quota recovery shared by `/wave-exec` and `/serial-exec`. | [`references/SWARM-BOARD.md`](references/SWARM-BOARD.md) |
 
 Additional plugin files: [`plugin.json`](plugin.json) (manifest), [`assets/logo.svg`](assets/logo.svg) (128×128 icon), and [`skills/brainstorming/references/builder-check-prompt.md`](skills/brainstorming/references/builder-check-prompt.md) (builder-review prompt).
