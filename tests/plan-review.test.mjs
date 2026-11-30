@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readPluginFile,
+  parseFrontmatter,
   assertLinksResolve,
   assertNoForbiddenTerms,
 } from './helpers.mjs';
@@ -52,4 +53,25 @@ test('references/PLAN-REVIEW.md defines adaptive gate, dual isolated Goldfish le
   assert.match(doc, /comprehension.*cannot be contested|never contest.*comprehension/i);
   assert.match(doc, /Proportion|YAGNI/i);
   assert.match(doc, /max(?:imum)? 1 re-audit|at most 1 re-audit/i);
+});
+
+test('skills/plan-review/SKILL.md meets user-invoked frontmatter tier and delegates to PLAN-REVIEW.md', () => {
+  const raw = readPluginFile('skills/plan-review/SKILL.md');
+  const { data: fm } = parseFrontmatter(raw);
+
+  assert.equal(fm.name, 'plan-review');
+  assert.equal(fm['disable-model-invocation'], true);
+  assert.equal(fm['argument-hint'], '[plan]');
+  assert.ok(fm.description.length > 0 && fm.description.length <= 160);
+
+  assertLinksResolve('skills/plan-review/SKILL.md');
+  assertNoForbiddenTerms('skills/plan-review/SKILL.md', EXTRA_FORBIDDEN);
+
+  assert.match(raw, /\.\.\/\.\.\/references\/PLAN-REVIEW\.md/);
+  assert.match(raw, /implementation_plan\.md/);
+  assert.match(raw, /invoke_subagent/);
+  assert.match(raw, /Reviewer Status/i);
+  assert.match(raw, /RequestFeedback:\s*true/);
+  assert.match(raw, /\/wave-exec/);
+  assert.match(raw, /\/serial-exec/);
 });

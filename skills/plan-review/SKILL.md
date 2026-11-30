@@ -1,0 +1,50 @@
+---
+name: plan-review
+description: Run fresh-context Goldfish reviews (Readiness & Comprehension + Codebase Reality) on an implementation plan.
+argument-hint: "[plan]"
+disable-model-invocation: true
+---
+
+Run an unconditional fresh-context dual Goldfish review on an implementation plan per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), triage findings in this session (**Elephant**), apply clear fixes, and report execution readiness.
+
+## 1. Resolve Target Plan
+
+Use the supplied `[plan]` path, or default to `<appDataDir>/brain/<conversation-id>/implementation_plan.md`. Inspect the plan header with `read_file` to resolve the absolute plan path and locate `**Spec:**` when present. If no file exists at the target path, report the missing path and stop.
+
+*Completion criterion*: Target plan path exists and is readable, any `**Spec:**` path is resolved (or confirmed absent), or the missing path is reported and the run stops.
+
+## 2. Dispatch Dual Goldfish (Unconditional)
+
+Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and bypass the Adaptive Gate: launch both fresh read-only `research` subagents in parallel in a single turn via `invoke_subagent` with zero chat history or author justification:
+
+1. **Goldfish 1 — Readiness & Comprehension**: plan + optional spec only, using the Goldfish 1 prompt template in `PLAN-REVIEW.md`.
+2. **Goldfish 2 — Codebase Reality**: plan + live repository inspection, using the Goldfish 2 prompt template in `PLAN-REVIEW.md`.
+
+Enforce the fail-closed retry and `not run` status rules from `PLAN-REVIEW.md`.
+
+*Completion criterion*: Both Goldfish lenses are dispatched in parallel and recorded as `completed` or explicit `not run` after retry.
+
+## 3. Triage & Report
+
+Compare Goldfish 1's **Paraphrase First** output against the plan's intent before triaging findings (a wrong paraphrase is a plan defect), then classify every finding into `FIX`, `ESCALATE`, or `CONTEST` per `PLAN-REVIEW.md` (comprehension gaps cannot be contested). Output a concise chat report containing:
+
+- **Reviewer Status**: `completed` or `not run` for each Goldfish lens.
+- **Goldfish 1 Paraphrase**: verbatim paraphrase from Readiness & Comprehension (or `not run`).
+- **Findings**: numbered items grouped `FIX` -> `ESCALATE` -> `CONTEST` (or `LGTM` when both lenses return `LGTM`).
+
+*Completion criterion*: Reviewer Status, Goldfish 1's verbatim paraphrase, and all triaged findings (or dual `LGTM`) are reported in chat.
+
+## 4. Patch, Guard & Re-Audit
+
+Apply clear, non-controversial `FIX` edits to the plan via `edit_file` (or `write_file`), pausing edits that depend on unsettled `ESCALATE` decisions. When updating a brain artifact, set `ArtifactMetadata` with `UserFacing: true` and `RequestFeedback: true`. After patching:
+
+1. Run the post-fix **Proportion & YAGNI** check from `PLAN-REVIEW.md` so edits tighten contracts without bloating steps.
+2. Run at most 1 re-audit, dispatching only the Goldfish lens(es) whose `Blocker` findings were patched. Mark any user-accepted residual risk inline with `[ACK: <reason>]`.
+
+*Completion criterion*: Clear `FIX` edits are applied (with `UserFacing: true` and `RequestFeedback: true` for brain artifacts), post-fix Proportion/YAGNI is verified, and at most 1 Blocker re-audit has run.
+
+## 5. Handoff
+
+Link the reviewed plan and state next steps: confirm readiness for `/wave-exec` (recommended) or `/serial-exec`, or list open `ESCALATE` decisions and any `not run` reviewer caveats for the user to settle before execution.
+
+*Completion criterion*: The reviewed plan is linked and either `/wave-exec` / `/serial-exec` readiness is stated or remaining `ESCALATE` decisions and `not run` caveats are presented to the user.
