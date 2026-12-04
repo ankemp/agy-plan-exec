@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Socratic design exploration before building features, components, behavior changes, or new projects. Produces an approved design_spec.md brain artifact before writing-plans."
+description: "Socratic design exploration and /grill-me interviews before /plan or building features, behavior changes, or new projects. Produces an approved design_spec.md brain artifact with Strategic Goldfish review before writing-plans."
 ---
 
 # Brainstorming
@@ -43,11 +43,35 @@ the questions.
 
 In an existing project, or when they've given you context (a spec, a plan,
 a handoff, files they pointed at, earlier conversation), dig in before your
-first message. Read what they referred to and the code or material it
-connects to, and keep reading until you can explain how the relevant
-parts work today and what this change would touch. Never ask what the
-project or their context already answers, or reopen what they've
-already decided.
+first message using **Tier 1 > Tier 2** research grounding:
+
+1. **Load Tier 1 authority first:** Read repo `AGENTS.md`, `.agents/rules/`,
+   and matching domain skills (`.agents/skills/` first, then global skills)
+   before inspecting nearby implementation files. Treat these rules and
+   skills as Tier 1 normative authority over Tier 2 existing code precedent.
+2. **Verify live code and shared test infrastructure:** Inspect what they
+   referred to, connected implementation code, and shared test
+   infrastructure (fixtures, mocks, helpers). Cite concrete `file:symbol`
+   evidence rather than inferring behavior from filenames, and keep reading
+   until you can explain how the relevant parts work today and what this
+   change touches.
+3. **Tag unverified assumptions inline:** Mark unprovable external
+   contracts or runtime assumptions with `[UNVERIFIED]` during research so
+   they carry into `/grill-me` and `/plan`.
+4. **Surface `[LEGACY DRIFT]` explicitly:** When nearby existing code
+   conflicts with a Tier 1 rule or skill, flag it as
+   `[LEGACY DRIFT: nearby <file:symbol> does X; <rule/skill> requires Y]`
+   and put the Boy-Scout (fix-as-you-go) vs. scoped-exclusion choice on the
+   table during grilling instead of treating nearby code as gospel.
+
+Use what you found so every question targets what remains unsettled, rather
+than re-asking facts the project already answers or reopening settled
+decisions.
+
+*Completion criterion:* Tier 1 rules/skills are loaded before Tier 2 code
+inspection, relevant live code and shared test infrastructure are verified
+with `file:symbol` evidence, unprovable assumptions carry `[UNVERIFIED]`,
+and nearby Tier 1-vs-Tier 2 conflicts are surfaced as `[LEGACY DRIFT]`.
 
 ## Your First Message
 
@@ -111,6 +135,17 @@ Be clear and concise. Lead with what matters. Avoid jargon. When you
 report what you found, give them the most important findings and offer
 the rest.
 
+**Sharp Grilling Posture.** Bring peer-level rigor to `/grill-me` and
+design interviews:
+
+- **Critique First:** Surface what is weak, missing, or risky in a
+  proposal before affirming what works.
+- **Strongest counter-argument:** On every non-trivial proposal or design
+  direction, state the sharpest counter-argument so real trade-offs get
+  tested before commitment.
+- **Direct technical voice:** State observations and corrected technical
+  logic directly—skip praise filler and empty apologies.
+
 **Get them describing.** Until you know why they want it, ask open
 questions, with no example answers attached. Their own words carry
 intent that your options can't. Once you know why, when a decision has
@@ -157,15 +192,18 @@ files and data, or the web. Say what you looked for and what you found.
 **Lay out the approaches.** Once you understand what they want, and
 before you write anything up, put the ways of building it in a message
 of its own. Come up with several real alternatives and drop the weak
-ones, including any that work against why they want it and any the
-existing work rules out. Sketch the two or three that remain concretely
-enough to picture, grounded in what the project actually does, with what
-each trades off. Recommend one and say why, then ask which way they want
-to go; if they've handed you the how, say you'll go with your pick
-instead. When there's genuinely one sensible way, say so in that
-message and explain why the others don't fit; the design comes in the
-next one. This is for how it gets built; for what they want, get them
-describing first.
+ones, including any that work against why they want it, violate Tier 1
+rules/skills, or are ruled out by existing constraints. Sketch the two
+or three that remain concretely enough to picture, grounded in what the
+project actually does, stating **Mechanism, Trade-offs, and
+Failure Conditions** (the concrete condition under which each approach
+fails) for every option. Apply the Combined A+B framing (see Native AGY Visuals
+& Structured Choices) when presenting your lean or recommendation, then
+ask which way they want to go; if they've handed you the how, say you'll
+go with your pick instead. When there's genuinely one sensible way, say
+so in that message and explain why the others don't fit; the design comes
+in the next one. This is for how it gets built; for what they want, get
+them describing first.
 
 **Show, don't tell.** Whenever seeing would help more than reading,
 sketch it in text: a few lines of what they'd see. Use the built-in
@@ -232,18 +270,22 @@ order, and brainstorm them one at a time.
 ## The Written Design
 
 Write a plain document a talented builder in the domain could plan
-from without going back to your human partner. Cover:
+from without going back to your human partner. Structure `design_spec.md`
+with these sections so Strategic Goldfish and `/plan` inherit complete
+context:
 
-- intent and the why
-- goals, non-goals, anti-goals
-- constraints
-- approaches (above)
-- the parts of the how they decided, as they decided them
-- what's left to the builder
+- `Intent & Why`
+- `Authoritative Skills & Rules` (exact paths consulted)
+- `Goals, Non-Goals, Anti-Goals & Pre-Review Exclusions`
+- `Legacy Drift Decisions` (fix-as-you-go vs. contained/excluded)
+- `Constraints & [UNVERIFIED] Assumptions`
+- `Approaches / Alternatives Weighed` (mechanism, pros, trade-offs,
+  Failure Conditions, and technical rejection reasons)
+- `Decided How & Left to Builder`
 
 For a small change, the short design covers the same points in a line
-or two each and goes straight to your human partner, without the
-builder check.
+or two each and goes straight to your human partner, skipping Strategic
+Goldfish.
 
 **Where it goes:** write the design doc strictly as an Antigravity brain
 artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` with a
@@ -251,43 +293,47 @@ artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` with a
 tree completely clean: never write specs into `docs/plans/` or
 `docs/superpowers/`, and never commit design specs to the repository.
 
-- **Small change (no builder check):** write `**Status:** Ready` with
-  `ArtifactMetadata` set to `UserFacing: true`, `RequestFeedback: true`,
-  and a multi-line `Summary` so the native **Proceed** button renders
-  immediately for approval.
-- **Project (with builder check):** write the initial draft with
-  `**Status:** Draft (builder check pending)` and `ArtifactMetadata` set
-  to `UserFacing: false`, `RequestFeedback: false` while the builder
-  check runs (never set `RequestFeedback: true` in the same turn as
-  dispatching the builder check subagent). Flip `**Status:**` to `Ready`
-  with `UserFacing: true`, `RequestFeedback: true`, and a multi-line
+- **Small change (no Strategic Goldfish):** write `**Status:** Ready`
+  with `ArtifactMetadata` set to `UserFacing: true`,
+  `RequestFeedback: true`, and a multi-line `Summary` so the native
+  **Proceed** button renders immediately for approval.
+- **Project (with Strategic Goldfish):** write the initial draft with
+  `**Status:** Draft (strategic review pending)` and `ArtifactMetadata`
+  set to `UserFacing: false`, `RequestFeedback: false` while Strategic
+  Goldfish runs (never set `RequestFeedback: true` in the same turn as
+  dispatching review subagents). Flip `**Status:**` to `Ready` with
+  `UserFacing: true`, `RequestFeedback: true`, and a multi-line
   `Summary` only when handing the finalized spec over to your human
   partner.
 
-**Builder check** (for a project): dispatch a fresh `research` subagent
-via `invoke_subagent` using
-[references/builder-check-prompt.md](references/builder-check-prompt.md),
-passing `<appDataDir>/brain/<conversation-id>/design_spec.md` as
-`[DOCUMENT_PATH]`. When you tell your human partner you're writing it
-up, say a reviewer will read it first and you may come back once with a
-few questions. Don't hand over the document until the check is back.
-Sort what the builder asks into three piles:
+**Strategic Goldfish** (for a project): when you tell your human partner
+you're writing the spec up, say a fresh strategic review will audit it
+first and you may come back once with a few questions. Keep the artifact
+draft (`UserFacing: false`, `RequestFeedback: false`) until the review
+completes. Read
+[`../../references/STRATEGIC-REVIEW.md`](../../references/STRATEGIC-REVIEW.md)
+and follow its full protocol:
 
-- **Answered already** by the conversation or the project: put the answer
-  in the document.
-- **Minor:** a sensible builder could settle it without changing what gets
-  built. Settle it yourself and mark it in the document as your call.
-- **Theirs:** only your human partner can answer it, and the answer changes
-  what gets built.
+1. Dispatch both fresh read-only `research` subagents in parallel in a
+   single turn via `invoke_subagent`, passing
+   `<appDataDir>/brain/<conversation-id>/design_spec.md` as
+   `[SPEC_PATH]` and the paths from `Authoritative Skills & Rules` as
+   `[AUTHORITATIVE_PATHS]`.
+2. Triage all findings into **Answered already**, **Minor**, and
+   **Theirs** (max 1 round of user questions) per `STRATEGIC-REVIEW.md`.
+3. Update `<appDataDir>/brain/<conversation-id>/design_spec.md` with
+   resolved edits and any user answers, then flip `**Status:**` to
+   `Ready` (or `Ready (strategic review incomplete — <lens> not run)`
+   with explicit `Reviewer Status` caveat per `STRATEGIC-REVIEW.md`) via
+   `edit_file` with `ArtifactMetadata` set to `UserFacing: true`,
+   `RequestFeedback: true`, and a multi-line `Summary`, alongside a
+   short list of the calls you made so they can check those while
+   reading.
 
-Bring the "theirs" pile in one message, most important first. Update
-`<appDataDir>/brain/<conversation-id>/design_spec.md` with their answers
-and flip `**Status:**` to `Ready` via `edit_file` with `ArtifactMetadata`
-set to `UserFacing: true`, `RequestFeedback: true`, and a multi-line
-`Summary`, alongside a short list of the calls you made so they can check
-those while reading. That's the only round of questions the check
-produces. If subagent dispatch is unavailable, read the document as that
-builder yourself.
+*Completion criterion:* `design_spec.md` includes all required sections,
+completes Strategic Goldfish (for project-sized specs) with at most one
+round of user questions, and flips to `UserFacing: true,
+RequestFeedback: true` only on final handoff.
 
 <HARD-GATE>
 Nothing gets built until your human partner approves the design doc
@@ -334,9 +380,18 @@ than modes:
   `generative_ui`. Requirements, scope, trade-offs, and conceptual
   choices stay in plain text. A question about a UI topic isn't
   automatically a visual question.
-- **Structured multiple-choice (`ask_question`):** Use `ask_question`
-  when a concrete trade-off or approach choice has clear, named options
-  (putting your recommended option first, prefixed with
-  `(Recommended)`). Only use `ask_question` *after* open-ended discovery
-  has established the *why* — never upfront to fish for requirements
-  ("Options steer. Ask them to describe it first.").
+- **Structured multiple-choice (`ask_question`) — Combined A+B Recommendation Framing:**
+  Use `ask_question` when a concrete trade-off or approach choice has
+  clear, named options—only *after* open-ended discovery has established
+  the *why* ("Options steer. Ask them to describe it first."). Frame
+  recommendations by decision reversibility:
+  - **Two-way doors & Tier 1 rule-backed choices** (mechanical calls or
+    options clearly favored by a repo rule or skill): place the favored
+    option first prefixed with `(Recommended — <3-5 word evidence>)`.
+  - **One-way architectural/product forks** (data model/schema, public
+    API/contract, module boundary, auth/security, or `[LEGACY DRIFT]`
+    fix-vs-contain): **omit `(Recommended)` from `ask_question`**
+    despite the tool's default, order options structurally (e.g., least
+    invasive → most invasive), and place a 1-line **Lean + Flip Condition**
+    (*"Lean A because X; flip to B if Y"*) in the chat prose directly
+    above the widget.
