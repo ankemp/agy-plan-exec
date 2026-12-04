@@ -48,6 +48,7 @@ test('README.md documents workflow, components, install/dev/verify flows, and mi
     'wave-exec',
     'serial-exec',
     'rules/AGENTS.md',
+    'references/STRATEGIC-REVIEW.md',
     'references/SWARM-BOARD.md',
     'references/PLAN-REVIEW.md',
   ]) {
