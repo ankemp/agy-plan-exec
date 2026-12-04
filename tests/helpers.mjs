@@ -30,6 +30,15 @@ export const FORBIDDEN_TERMS = Object.freeze([
   /\/Users\//,
   /primeradiant\.com/,
   /file:\/\/\/Users\//,
+  /\bview_file\b/,
+  /\bwrite_to_file\b/,
+  /\breplace_file_content\b/,
+  /\bmulti_replace_file_content\b/,
+  /\bnotify_user\b/,
+  /\btask_boundary\b/,
+  /\bAgent tool\b/,
+  /\bspawn_agent\b/,
+  /\bisolated subagents\b/,
 ]);
 
 export function readPluginFile(relPath) {
@@ -72,7 +81,8 @@ export function parseFrontmatter(markdown) {
     blockLines = [];
   };
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
     if (blockStyle !== null) {
       if (/^\s+/.test(line) || line.trim() === '') {
         blockLines.push(line);
@@ -99,6 +109,41 @@ export function parseFrontmatter(markdown) {
       blockStyle = val;
       blockLines = [];
       continue;
+    }
+
+    if (val.startsWith('[') && val.endsWith(']')) {
+      const inner = val.slice(1, -1).trim();
+      data[key] = inner
+        ? inner
+            .split(',')
+            .map((item) => unquoteScalar(item.trim()))
+            .filter((item) => item.length > 0)
+        : [];
+      continue;
+    }
+
+    if (val === '') {
+      const items = [];
+      let j = i + 1;
+      while (j < lines.length) {
+        const nextLine = lines[j];
+        const nextTrimmed = nextLine.trim();
+        if (nextTrimmed === '' || nextTrimmed.startsWith('#')) {
+          j += 1;
+          continue;
+        }
+        const listMatch = nextLine.match(/^\s*-\s+(.+)$/);
+        if (!listMatch) {
+          break;
+        }
+        items.push(unquoteScalar(listMatch[1].trim()));
+        j += 1;
+      }
+      if (items.length > 0) {
+        data[key] = items;
+        i = j - 1;
+        continue;
+      }
     }
 
     if (val === 'true') {
