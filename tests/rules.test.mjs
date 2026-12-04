@@ -16,6 +16,12 @@ test('rules/AGENTS.md carries portable Pre-Flight Skill and Plan Artifact protoc
   assert.doesNotMatch(raw, /^# Subagent Delegation/m);
   assert.doesNotMatch(raw, /^# Tool Selection/m);
   assert.match(raw, /writing-plans/);
+  assert.match(raw, /\/grill-me/);
+  assert.match(raw, /brainstorming/);
+  assert.match(raw, /Tier 1/i);
+  assert.match(raw, /Tier 2/i);
+  assert.match(raw, /\[LEGACY DRIFT\]/);
+  assert.match(raw, /Strategic Goldfish/i);
   assert.match(raw, /<appDataDir>\/brain\/<conversation-id>\/implementation_plan\.md/);
   assert.match(raw, /<appDataDir>\/brain\/<conversation-id>\/design_spec\.md/);
   assert.match(raw, /UserFacing:\s*false/);
