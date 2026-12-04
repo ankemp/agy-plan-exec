@@ -20,7 +20,11 @@ When a plan stays below all 5 thresholds, `writing-plans` runs its fast inline s
 
 ## 2. Dual Goldfish Dispatch
 
-Spawn both fresh read-only `research` subagents in parallel in a single turn via `invoke_subagent`. Pass zero conversational history and zero author justification—provide only the prompt template below with resolved paths for `[PLAN_PATH]` (e.g., `<appDataDir>/brain/<conversation-id>/implementation_plan.md`) and optional `[SPEC_PATH]` (from `**Spec:**` when present; omit the spec sentence when none exists).
+Spawn both fresh read-only `research` subagents in parallel in a single turn via `invoke_subagent`. Pass zero conversational history and zero author justification—provide only the prompt templates below with resolved values for:
+
+- `[PLAN_PATH]`: Absolute path to the target implementation plan (e.g., `<appDataDir>/brain/<conversation-id>/implementation_plan.md`).
+- `[SPEC_PATH]`: Optional path from `**Spec:**` when present, passed to **both** Goldfish 1 and Goldfish 2 (omit the spec sentence when none exists).
+- `[AUTHORITATIVE_PATHS]`: Paths listed under `## Consulted Skills & Rules` in the plan (or `## Authoritative Skills & Rules` extracted from `**Spec:**` when present) plus repo `AGENTS.md` and `.agents/rules/*.md` when present, or `"none listed"` if absent. Exclude `design_spec.md` itself from `[AUTHORITATIVE_PATHS]`—pass it strictly via `[SPEC_PATH]`.
 
 ### Goldfish 1: Readiness & Comprehension (`Plan Readiness Goldfish`)
 
@@ -39,7 +43,7 @@ Step 2 — Audit Material Readiness:
 - Zero-Decision Rule: Verify a single-task Swarm worker can implement each task without making unstated design, API, schema, or edge-case choices.
 - Interface consistency: Check Consumes/Produces signatures, file paths, and types across tasks.
 - Spec coverage & active tests: Check missing requirements from [SPEC_PATH], uncovered failure paths, inline [UNVERIFIED] tags, and tombstone tests (`Major`: tests whose sole purpose is asserting deleted files, symbols, or retired behavior stay absent rather than verifying an active ongoing contract).
-- Skip any item explicitly marked [ACK: ...].
+- Skip any item explicitly scoped out under `Pre-Review Exclusions` in [SPEC_PATH] or marked [ACK: ...].
 
 Output contract (binary, material-only):
 - Suppress style, phrasing, and formatting nits.
@@ -50,21 +54,26 @@ Output contract (binary, material-only):
 ### Goldfish 2: Codebase Reality (`Codebase Reality Goldfish`)
 
 ```text
-You are a Codebase Reality Goldfish verifying an implementation plan against the live repository.
+You are a Codebase Reality Goldfish verifying an implementation plan against Tier 1 standards and the live repository.
 
-Read [PLAN_PATH] and inspect the live codebase using read-only inspection tools (`read_file` and repository search).
+Step 1 — Load Tier 1 Authority First:
+Read [PLAN_PATH] and every file listed in [AUTHORITATIVE_PATHS] first. Treat those rules and skills as Tier 1 normative authority. Read [SPEC_PATH] when provided strictly for its `Pre-Review Exclusions` section.
 
-Audit against live code:
+Step 2 — Inspect Live Repository (Tier 2 Empirical Reality):
+Inspect the live codebase using read-only inspection tools (`read_file` and repository search).
+
+Audit against Tier 1 authority and live code:
+- Tier 1 Compliance & Legacy-Pattern Imitation (`Blocker` or `Major`): Enforce Tier 1 > Tier 2. Flag plan steps that violate listed Tier 1 rules/skills or copy nearby legacy code that contradicts Tier 1.
 - Contradicts the Code (`Blocker`): Plan claims about existing behavior, signatures, types, imports, or line ranges that disagree with current files.
 - Non-Existent References (`Blocker`): Existing `Modify:` or `Delete:` paths, symbols, helpers, or tests cited as present that do not exist on disk.
 - Proposed `Create:` files are not findings—apply missing-reference checks strictly to existing files and symbols.
-- Reinvented utilities (`Major`): Existing repo helpers, patterns, or test utilities the plan duplicates unnecessarily.
-- Skip any item explicitly marked [ACK: ...].
+- Reinvented utilities (`Major`): Existing repo helpers, patterns, or test utilities the plan duplicates unnecessarily—flag only when those existing utilities conform to Tier 1 rules/skills (or when Tier 1 is silent); recommend reusing compliant utilities only, never legacy code that violates Tier 1.
+- Skip any item explicitly scoped out under `Pre-Review Exclusions` in [SPEC_PATH] (when provided) or marked [ACK: ...].
 
 Output contract (binary, material-only):
 - Suppress style, phrasing, and formatting nits.
 - Output `LGTM` strictly when there are zero material findings.
-- Otherwise output ONLY `[Blocker]` or `[Major]` findings, each citing the Task/Section scope and exact file/symbol evidence from the repository.
+- Otherwise output ONLY `[Blocker]` or `[Major]` findings, each citing the Task/Section scope and exact file, rule/skill, or symbol evidence from the repository.
 ```
 
 ### Fail-Closed Reviewer Status
@@ -83,15 +92,15 @@ Classify every finding into one bucket:
 
 - **`FIX`:** Verified defect, contradiction, or ambiguity → patch the plan inline via `edit_file` or `write_file`. On brain artifacts, set `ArtifactMetadata` to `UserFacing: false, RequestFeedback: false` while review or a Blocker re-audit is still pending (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
 - **`CONTEST`:** False alarm → cite checkable evidence in the plan or live repository. **Comprehension or paraphrase gaps cannot be contested**—if a fresh reader misread the plan, a Swarm worker will too.
-- **`ESCALATE`:** Resolving the finding requires a product or architectural trade-off unsettled by the spec → pause and present the trade-off to the user before execution.
+- **`ESCALATE`:** Resolving the finding requires a product or architectural trade-off unsettled by the spec, or depends on knowledge outside all reviewed files → pause and present the trade-off to the user before execution. Do not add context solely to appease a zero-context reviewer; add context when a Swarm worker or human reader needs it, and use `ESCALATE` when only knowledge outside all reviewed files settles a finding.
 
 After applying `FIX` edits:
 
 - **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, or introducing tombstone tests on removals.
-- **Re-Audit Cap:** Run **at most 1 re-audit**, dispatching only the Goldfish lens(es) whose `Blocker` findings were patched. Stop after 1 re-audit; if a residual risk remains and the user accepts it, mark it inline with `[ACK: <reason>]`.
+- **Re-Audit Cap & Settled Findings / Fix-Reversion Stop:** Run **at most 1 re-audit**, dispatching only the Goldfish lens(es) whose `Blocker` findings were patched. Carry accepted `CONTEST` rationales and `[ACK: ...]` marks across a re-audit so settled calls are not re-litigated. If a re-audit finding would be resolved by reverting a prior fix, stop and escalate the trade-off to the user. Stop after 1 re-audit; if a residual risk remains and the user accepts it, mark it inline with `[ACK: <reason>]`.
 - **Handoff Presentation:** Only after all dispatched Goldfish lenses (and any Blocker re-audit) have completed—or when halting on unsettled `ESCALATE` items—update the plan's `**Status:**` header line (e.g., `Ready (Goldfish verified)` or `Awaiting decisions (ESCALATE)`) via `edit_file` with `ArtifactMetadata` set to `UserFacing: true, RequestFeedback: true`, and a multi-line `Summary`. This ensures a real diff surfaces the native **Proceed** button even when a re-audit returns `LGTM`.
 
-*Completion criterion:* Every finding is triaged (`FIX`, `CONTEST`, or `ESCALATE`), post-fix Proportion/YAGNI is verified, at most 1 Blocker re-audit has run, and brain-artifact `UserFacing: true, RequestFeedback: true` is set only on the final `**Status:**` handoff edit after all review subagents finish (or on an `ESCALATE` halt).
+*Completion criterion:* Every finding is triaged (`FIX`, `CONTEST`, or `ESCALATE`), anti-bloat and post-fix Proportion/YAGNI are verified, at most 1 Blocker re-audit has run (stopping to escalate on any fix-reversion oscillation), and brain-artifact `UserFacing: true, RequestFeedback: true` is set only on the final `**Status:**` handoff edit after all review subagents finish (or on an `ESCALATE` halt).
 
 ## 4. Inline Assumption Tagging
 

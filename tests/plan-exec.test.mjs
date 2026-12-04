@@ -77,6 +77,10 @@ test('writing-plans integrates adaptive Goldfish review via shared PLAN-REVIEW.m
   assert.match(wp, /\*\*Status:\*\*\s*Draft/);
   assert.match(wp, /UserFacing:\s*false,\s*RequestFeedback:\s*false/);
   assert.match(wp, /UserFacing:\s*true,\s*RequestFeedback:\s*true/);
+  assert.match(wp, /## Consulted Skills & Rules/);
+  assert.match(wp, /Spec-to-Plan Contradiction Check/i);
+  assert.match(wp, /silently revert|never silently revert/i);
+  assert.match(wp, /AUTHORITATIVE_PATHS|Consulted Skills & Rules.*Goldfish 2/i);
 });
 
 test('plan-exec skills support prune-verify removal tasks without tombstone tests', () => {

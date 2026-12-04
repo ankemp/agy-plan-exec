@@ -9,20 +9,20 @@ Run an unconditional fresh-context dual Goldfish review on an implementation pla
 
 ## 1. Resolve Target Plan
 
-Use the supplied `[plan]` path, or default to `<appDataDir>/brain/<conversation-id>/implementation_plan.md`. Inspect the plan header with `read_file` to resolve the absolute plan path and locate `**Spec:**` when present. If no file exists at the target path, report the missing path and stop.
+Use the supplied `[plan]` path, or default to `<appDataDir>/brain/<conversation-id>/implementation_plan.md`. Inspect the plan header with `read_file` to resolve the absolute `[PLAN_PATH]`, locate `**Spec:**` (`[SPEC_PATH]`) when present, and build `[AUTHORITATIVE_PATHS]` from `## Consulted Skills & Rules` (or `## Authoritative Skills & Rules` extracted from `**Spec:**` when present) plus repo `AGENTS.md` and `.agents/rules/*.md` when present (or `"none listed"` if absent; exclude `design_spec.md` itself from `[AUTHORITATIVE_PATHS]`). If no file exists at the target path, report the missing path and stop.
 
-*Completion criterion*: Target plan path exists and is readable, any `**Spec:**` path is resolved (or confirmed absent), or the missing path is reported and the run stops.
+*Completion criterion*: Target `[PLAN_PATH]` exists and is readable, any `[SPEC_PATH]` is resolved (or confirmed absent), `[AUTHORITATIVE_PATHS]` is assembled (or set to `"none listed"`), or the missing path is reported and the run stops.
 
 ## 2. Dispatch Dual Goldfish (Unconditional)
 
 Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and bypass the Adaptive Gate: launch both fresh read-only `research` subagents in parallel in a single turn via `invoke_subagent` with zero chat history or author justification:
 
-1. **Goldfish 1 — Readiness & Comprehension**: plan + optional spec only, using the Goldfish 1 prompt template in `PLAN-REVIEW.md`.
-2. **Goldfish 2 — Codebase Reality**: plan + live repository inspection, using the Goldfish 2 prompt template in `PLAN-REVIEW.md`.
+1. **Goldfish 1 — Readiness & Comprehension**: `[PLAN_PATH]` + optional `[SPEC_PATH]` only, using the Goldfish 1 prompt template in `PLAN-REVIEW.md`.
+2. **Goldfish 2 — Codebase Reality**: `[PLAN_PATH]`, optional `[SPEC_PATH]`, and `[AUTHORITATIVE_PATHS]` + live repository inspection, using the Goldfish 2 prompt template in `PLAN-REVIEW.md`.
 
 Enforce the fail-closed retry and `not run` status rules from `PLAN-REVIEW.md`.
 
-*Completion criterion*: Both Goldfish lenses are dispatched in parallel and recorded as `completed` or explicit `not run` after retry.
+*Completion criterion*: Both Goldfish lenses are dispatched in parallel with resolved paths and recorded as `completed` or explicit `not run` after retry.
 
 ## 3. Triage & Report
 

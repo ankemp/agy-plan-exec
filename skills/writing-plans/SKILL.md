@@ -69,6 +69,12 @@ independently verifiable deliverable.
 e.g., `<appDataDir>/brain/<conversation-id>/design_spec.md` when present —
 the plan argues from the spec, so the spec travels with it; executors read both]
 
+## Consulted Skills & Rules
+
+[Exact paths inherited from `design_spec.md`'s `## Authoritative Skills & Rules`,
+plus repo `AGENTS.md`, `.agents/rules/*.md`, and any newly scanned domain skills —
+or `"none listed"` if absent. Passed as `[AUTHORITATIVE_PATHS]` to Goldfish 2.]
+
 ## Global Constraints
 
 [The spec's project-wide requirements — version floors, dependency limits,
@@ -180,11 +186,20 @@ opposite failure, and plan verification catches both.
 
 ## Plan Verification
 
-Write the initial plan and every in-review edit with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the **Proceed** button does not appear while verification is running. After writing the complete plan, evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
+Write the initial plan and every in-review edit with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the **Proceed** button does not appear while verification is running. After writing the complete plan, run the **Spec-to-Plan Contradiction Check** whenever `**Spec:**` exists, then evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
+
+### Spec-to-Plan Contradiction Check (zero-subagent, when `**Spec:**` exists)
+
+Before finishing inline self-review or dispatching Goldfish, diff `implementation_plan.md` against `design_spec.md` directly in this session to surface:
+
+- **Contradictions:** Quote both the spec statement and the plan statement. Never silently revert the plan to match the spec—deeper code reading during `/plan` may mean the plan is right and the spec is stale.
+- **Architectural Additions:** Surface any new dependencies, module boundaries, or external interfaces introduced in the plan that are absent from the spec.
+
+**Control flow & gating:** If any contradiction or unapproved architectural addition is found, pause **before** dispatching Goldfish (or finishing inline review), update `**Status:** Awaiting decisions (spec contradiction)` via `edit_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`, and present the conflicts to the user. Once settled, patch the plan (`UserFacing: false, RequestFeedback: false`) and resume verification. If none are found, keep `UserFacing: false, RequestFeedback: false` and proceed straight to Goldfish dispatch (or complete inline self-review).
 
 ### Small / Routine Plans (below all Adaptive Gate thresholds)
 
-Run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline (still `UserFacing: false, RequestFeedback: false`), and note in the handoff that `/plan-review` is available on demand:
+After clearing the **Spec-to-Plan Contradiction Check** (when `**Spec:**` exists), run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline (still `UserFacing: false, RequestFeedback: false`), and note in the handoff that `/plan-review` is available on demand:
 
 **1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? Add a task for any uncovered requirement.
 
@@ -200,15 +215,15 @@ Run this 5-point inline self-review checklist yourself (no subagent dispatch), f
 
 Triggered automatically when the plan has `>= 3` tasks, `>= 2` production code files, public API/schema/migration changes, concurrency/async/shared-state logic, or any `[UNVERIFIED]` tag:
 
-1. Run a quick inline pass on **Spec coverage** (#1) and **Review Focus** (#4).
-2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both fresh read-only `research` subagents in parallel via `invoke_subagent` (**Goldfish 1: Readiness & Comprehension** and **Goldfish 2: Codebase Reality**), enforcing its fail-closed retry/`not run` status rule.
+1. Clear the **Spec-to-Plan Contradiction Check** (when `**Spec:**` exists) and run a quick inline pass on **Spec coverage** (#1) and **Review Focus** (#4).
+2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both fresh read-only `research` subagents in parallel via `invoke_subagent` (**Goldfish 1: Readiness & Comprehension** and **Goldfish 2: Codebase Reality**), passing `[PLAN_PATH]` and `[SPEC_PATH]` (when present) to both lenses and `[AUTHORITATIVE_PATHS]` (from `## Consulted Skills & Rules`, plus repo `AGENTS.md` and `.agents/rules/*.md` when present, or `"none listed"`) to Goldfish 2 (`Codebase Reality`), while enforcing its fail-closed retry/`not run` status rule.
 3. Triage every finding (`FIX`, `CONTEST`, or `ESCALATE`) per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), applying verified `FIX` edits inline with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }`.
 4. Re-run the **Proportion / YAGNI** check (#5) after applying fixes so patches stay tight rather than bloating into transcripts or speculative abstractions.
-5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched. Keep `UserFacing: false, RequestFeedback: false` until the re-audit returns (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
+5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched (carrying settled `CONTEST` rationales/`[ACK: ...]` marks and stopping to escalate on any fix-reversion oscillation per `PLAN-REVIEW.md`). Keep `UserFacing: false, RequestFeedback: false` until the re-audit returns (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
 
 ## Execution Handoff
 
-Only after verification completes (inline self-review, or Goldfish review plus any Blocker re-audit) — or when pausing on unsettled `ESCALATE` decisions — update the plan's `**Status:**` header line via `edit_file` (e.g., `Ready (Goldfish verified)`, `Ready (inline self-review passed)`, or `Awaiting decisions (ESCALATE)`) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`. This single handoff edit produces a real diff and surfaces the native **Proceed** button only once all reviewers have returned.
+Only after verification completes (inline self-review, or Goldfish review plus any Blocker re-audit) — or when pausing on unsettled spec contradictions or `ESCALATE` decisions — update the plan's `**Status:**` header line via `edit_file` (e.g., `Ready (Goldfish verified)`, `Ready (inline self-review passed)`, `Awaiting decisions (spec contradiction)`, or `Awaiting decisions (ESCALATE)`) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`. This single handoff edit produces a real diff and surfaces the native **Proceed** button only once all reviewers have returned.
 
 Then link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If the Goldfish review surfaced any `ESCALATE` trade-offs, `CONTEST` calls, or `not run` reviewer status, summarize them concisely above the execution choice; when only the inline self-review ran, mention that `/plan-review` is available on demand. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
 

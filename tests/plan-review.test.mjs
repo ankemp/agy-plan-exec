@@ -58,6 +58,14 @@ test('references/PLAN-REVIEW.md defines adaptive gate, dual isolated Goldfish le
   assert.match(doc, /UserFacing:\s*false,\s*RequestFeedback:\s*false/);
   assert.match(doc, /\*\*Status:\*\*/);
   assert.match(doc, /UserFacing:\s*true,\s*RequestFeedback:\s*true/);
+
+  // Tier 1 authority, legacy-pattern check, Pre-Review Exclusions, anti-bloat ESCALATE, and fix-reversion stop
+  assert.match(doc, /\[AUTHORITATIVE_PATHS\]/);
+  assert.match(doc, /Tier 1/);
+  assert.match(doc, /legacy/i);
+  assert.match(doc, /Pre-Review Exclusions/);
+  assert.match(doc, /solely to appease|only to satisfy/i);
+  assert.match(doc, /reverting (?:a|an) (?:prior|earlier) fix|fix-reversion/i);
 });
 
 test('skills/plan-review/SKILL.md meets user-invoked frontmatter tier and delegates to PLAN-REVIEW.md', () => {
@@ -82,4 +90,6 @@ test('skills/plan-review/SKILL.md meets user-invoked frontmatter tier and delega
   assert.match(raw, /RequestFeedback:\s*true/);
   assert.match(raw, /\/wave-exec/);
   assert.match(raw, /\/serial-exec/);
+  assert.match(raw, /Consulted Skills & Rules/);
+  assert.match(raw, /AUTHORITATIVE_PATHS|authoritative/i);
 });
