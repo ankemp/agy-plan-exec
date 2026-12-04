@@ -1,8 +1,10 @@
 {
   "name": "agy-plan-exec",
   "displayName": "AGY Plan & Exec",
-  "version": "1.1.0",
-  "description": "End-to-end Antigravity design, planning, and Swarm execution workflow: brainstorming specs, TDD plans with Goldfish plan review, parallel wave and sequential execution, and brain-artifact rules.",
+  "version": "1.2.0",
+  "description": "End-to-end Antigravity design, planning, and Swarm execution workflow: brainstorming specs, TDD plans with verify-plan.mjs and isolated Goldfish agents, parallel wave/serial execution, and brain-artifact rules.",
+  "author": "ankemp",
+  "repository": "https://github.com/ankemp/agy-plan-exec",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Brainstorm a design spec for a new feature before planning",
