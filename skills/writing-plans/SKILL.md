@@ -1,54 +1,45 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: Write verified implementation_plan.md plans from design_spec.md or /plan requests with Zero-Decision contracts, verify-plan.mjs checks, and Goldfish review.
 ---
 
 # Writing Plans
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
-
-**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
+Write implementation plans that satisfy the **Zero-Decision Rule**: assume Swarm workers write idiomatic function bodies from exact interfaces and tests, and close every `Left to Builder` design, API, schema, and edge-case choice upfront rather than leaving choices open. Document exact file paths, symbol names and signatures, spec values, and pinning tests in bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
 
 **Context:** At execution time, `/wave-exec` automatically provisions isolated `"share"` workspaces for concurrent multi-worker waves (no manual git worktree setup required).
 
-**Save plans to:** `<appDataDir>/brain/<conversation-id>/implementation_plan.md`
-- Write the initial draft and all in-review `FIX` edits with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the native **Proceed** button stays hidden until verification finishes.
-- (User preferences for plan location override this default)
+**Save plans to:** `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (using `<slug>-` prefixes when splitting multiple subsystems in one conversation), leaving the workspace git tree clean. Override this path only on explicit user request or an explicit separate workflow.
 
-## Scope Check
+## Scope, Spec Bridge & File Structure
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+If `design_spec.md` covers multiple independent subsystems, split them into separate `<slug>-implementation_plan.md` plans—one per subsystem—so each produces working, testable software on its own.
 
-## File Structure
+When building from `design_spec.md`, bridge its sections explicitly into the plan:
+- Copy every path from `design_spec.md`'s `## Authoritative Skills & Rules` verbatim into `## Consulted Skills & Rules` (plus repo `AGENTS.md`, `.agents/rules/*.md`, and newly scanned domain skills).
+- Resolve every `Left to Builder` item into concrete task contracts (`Files`, `Interfaces`, signatures, values, and tests) so single-task workers make zero unstated decisions.
+- Carry every `Anti-Goals` item into `## Global Constraints` alongside version floors, dependency limits, naming/copy rules, and platform constraints.
 
-Before defining tasks, map out which files will be created, modified, or deleted and what each one is responsible for. This is where decomposition decisions get locked in.
+Before defining tasks, map out which files will be created, modified, or deleted and what each one is responsible for:
+- Design units with clear boundaries and single responsibilities; prefer focused files you can hold in context at once.
+- Files that change together live together (split by responsibility, not technical layer).
+- Follow Tier-1-compliant repo patterns; do not unilaterally restructure large files unless a split is part of the plan.
 
-- Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
-- You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
-- Files that change together should live together. Split by responsibility, not by technical layer.
-- In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure - but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
+*Completion criterion*: Scope is single-subsystem, `Authoritative Skills & Rules`, `Left to Builder`, and `Anti-Goals` from `design_spec.md` are bridged into concrete plan sections/contracts, and the file layout is locked in.
 
-This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
+## Task Authoring
 
-## Task Right-Sizing
+### Task Right-Sizing & Step Granularity
 
-A task is the smallest unit that carries its own verification cycle and is worth a
-fresh reviewer's gate. When drawing task boundaries: fold setup,
-configuration, scaffolding, and documentation steps into the task whose
-deliverable needs them; split only where a reviewer could meaningfully
-reject one task while approving its neighbor. Each task ends with an
-independently verifiable deliverable.
+A task is the smallest unit that carries its own verification cycle and is worth a fresh reviewer's gate: fold setup, scaffolding, and documentation into the task whose deliverable needs them, and split only where a reviewer could meaningfully reject one task while approving its neighbor.
 
-## Step Granularity
-
-**Each step is one action with a checkable result.** Match the cycle to the task:
-
+**Each step is one action with a checkable result:**
 - **Behavior added or changed (red-green):** Write the failing test → Run to verify it fails → Implement minimal code → Run to verify it passes → Commit.
 - **Pure removal (prune-verify):** Prune obsolete tests → Delete target code/files and references → Run reference, build, and existing-suite checks → Commit.
 
-## Plan Document Header
+### Plan Document Header
 
 **Every plan MUST start with this header:**
 
@@ -65,39 +56,26 @@ independently verifiable deliverable.
 
 **Tech Stack:** [Key technologies/libraries]
 
-**Spec:** [path to the approved brain design doc this plan implements,
-e.g., `<appDataDir>/brain/<conversation-id>/design_spec.md` when present —
-the plan argues from the spec, so the spec travels with it; executors read both]
+**Spec:** [path to the approved brain design doc this plan implements, e.g., `<appDataDir>/brain/<conversation-id>/design_spec.md` when present — the plan argues from the spec, so the spec travels with it; executors pass both]
 
 ## Consulted Skills & Rules
 
-[Exact paths inherited from `design_spec.md`'s `## Authoritative Skills & Rules`,
-plus repo `AGENTS.md`, `.agents/rules/*.md`, and any newly scanned domain skills —
-or `"none listed"` if absent. Passed as `[AUTHORITATIVE_PATHS]` to Goldfish 2.]
+[Exact paths copied verbatim from `design_spec.md`'s `## Authoritative Skills & Rules`, plus repo `AGENTS.md`, `.agents/rules/*.md`, and any newly scanned domain skills — or `"none listed"` if absent. Passed as `[AUTHORITATIVE_PATHS]` to `codebase-reality-goldfish` (Goldfish 2).]
 
 ## Global Constraints
 
-[The spec's project-wide requirements — version floors, dependency limits,
-naming and copy rules, platform requirements — one line each, with exact
-values copied verbatim from the spec. Every task's requirements implicitly
-include this section.]
+[Exact project-wide requirements and `Anti-Goals` copied from `design_spec.md` — version floors, dependency limits, naming/copy rules, platform requirements — one line each. Every task implicitly inherits this section.]
 
 ## Review Focus
 
-[The five input classes or failure modes the spec implies but no task's
-tests exercise that are most likely to bite a person using this software
-— one line each, naming the input or condition and the behavior a
-reasonable person would expect, most likely first. The spec is a vision
-document: it says what the software must do, not everything it will
-meet, and its silence on an input is not permission for that input to
-break the program. Write the list here, once, with the spec in front of
-you. Then, for each line, add the test that pins it to the task that
-owns the code, in that task's own step style.]
+[Up to five (or `'None — checked'`) uncovered input classes or failure modes implied by the spec — one line each, with its pinning test added to the owning task.]
 
 ---
 ```
 
-## Task Structure
+**Authoring `## Review Focus`:** With `design_spec.md` in front of you, list up to five (or `'None — checked'` if none apply) input classes or failure modes the spec implies that no task's tests exercise yet—one line each, naming the condition and expected behavior, most likely first. The spec's silence on an input is not permission for that input to break the software. For each line listed, add the test that pins it to the task that owns the code, in that task's own step style.
+
+### Task Structure
 
 ````markdown
 ### Task N: [Component Name]
@@ -110,9 +88,7 @@ owns the code, in that task's own step style.]
 
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks — exact signatures]
-- Produces: [what later tasks rely on — exact function names, parameter
-  and return types. A task's implementer sees only their own task; this
-  block is how they learn the names and types neighboring tasks use.]
+- Produces: [what later tasks rely on — exact function names, parameter and return types. A task's implementer sees only their own task; this block is how they learn neighboring contracts.]
 
 - [ ] **Step 1: Write the failing test**
 
@@ -129,9 +105,7 @@ Expected: FAIL with "function not defined"
 
 - [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
 
-One line on the approach when the signature and the test leave a choice
-(which library call, which data structure); a code block only for an
-algorithm they do not determine.
+One line on the approach when the signature and test leave a choice (library call, data structure); a code block only for an algorithm they do not determine.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -155,79 +129,76 @@ When a task removes code without adding new behavior, replace Steps 1–5 with:
 - [ ] **Step 3: Verify clean removal** — run a zero-reference check, build/typecheck, and the affected test suite (`Expected: PASS`).
 - [ ] **Step 4: Commit**
 
-Tests specify **active requirements**, not deletion history. Add an absence test only when absence is an ongoing contract (security/privacy boundary, explicit `404`/`410`/error contract, or lint/architecture rule) — never add a **tombstone test** just to assert deleted code stays deleted.
+Tests specify **active requirements**, not deletion history. Add an absence test only when absence is an ongoing contract (security/privacy boundary, explicit `404`/`410`/error contract, or lint/architecture rule)—never add a **tombstone test** just to assert deleted code stays deleted.
 
-## What a Step Contains
+### What a Step Contains
 
-A step is done when the implementer can write exactly one reasonable thing
-from it. That is the whole requirement: unambiguous, not complete. Each kind
-of step carries what makes it unambiguous and nothing more:
+A step is done when the implementer can write exactly one reasonable thing from it:
+- **Test step:** exact test name and assertions as code, using exact spec values.
+- **Code step:** exact signature (name, parameters, return type), target file, and spec values; include a body only for an algorithm not determined by the signature and tests, or exact fixed copy.
+- **Verification step:** exact command and expected passing output.
+- **Cross-task reference:** rely on the earlier task's `Interfaces` block rather than repeating its code.
+- **Unverified assumptions:** mark unverified external contracts or runtime assumptions inline with `[UNVERIFIED: <what needs verifying>]`. Annotate or replace with `[ACK: user — <reason>]` strictly after an explicit user turn accepting the risk—never author `[ACK: user — ...]` prior to user confirmation.
 
-- **A test step:** the test's name and its assertions, as code, with the
-  spec's exact values in them.
-- **A code step:** the exact signature (name, parameters, return type), the
-  file it lives in, and the specific values the spec pins. The implementer
-  writes the body. A body appears only for an algorithm the signature and
-  tests do not determine, or for exact copy the spec fixes.
-- **A verification step:** the command to run and the output that means it
-  passed.
-- **A reference to another task:** that task's Interfaces block says what
-  to use; the plan does not repeat that task's code.
-- **Unverified assumptions:** mark any unverified external contract, API
-  behavior, or runtime assumption inline with `[UNVERIFIED]` (plus what needs
-  verifying); replace or annotate it with `[ACK: <reason>]` if the user
-  accepts the risk during review.
+Avoid both transcripts (a plan longer than the code it describes) and non-decisions ("TBD", "handle edge cases", "add appropriate validation", or undefined symbols).
 
-A plan is the set of decisions the implementer cannot make alone. A plan
-longer than the code it describes has written the code instead. Lines that
-decide nothing ("TBD", "handle edge cases", "add appropriate validation",
-"write tests for the above", a type or function no task defines) are the
-opposite failure, and plan verification catches both.
+*Completion criterion*: Every task has concrete `Files`, `Interfaces` (`Consumes`/`Produces`), checkable steps (`Step 5: Commit` or 4-step removal), `Review Focus` tests pinned, and zero `TBD` or `Left to Builder` gaps.
 
 ## Plan Verification
 
-Write the initial plan and every in-review edit with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }` so the **Proceed** button does not appear while verification is running. After writing the complete plan, run the **Spec-to-Plan Contradiction Check** whenever `**Spec:**` exists, then evaluate the **Adaptive Gate** in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) to pick the verification tier:
+Govern brain artifact visibility strictly by this state table across drafting, checks, halts, and handoff:
 
-### Spec-to-Plan Contradiction Check (zero-subagent, when `**Spec:**` exists)
+| Plan State | `ArtifactMetadata` | Behavior & Transitions |
+| --- | --- | --- |
+| `Draft (verification pending)` / in-review `FIX` edits / pending re-audit | `UserFacing: false, RequestFeedback: false` | Keeps **Proceed** hidden while drafting, patching, running `verify-plan.mjs`, or awaiting Goldfish / re-audit subagents (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent). |
+| `Awaiting decisions (spec contradiction \| ESCALATE \| missing spec/authority)` | `UserFacing: true, RequestFeedback: false` | Surfaces the plan for user review without rendering **Proceed**. **Post-`ESCALATE` / contradiction resume:** once the user replies, flip back to `UserFacing: false, RequestFeedback: false`, apply user decisions (tagging confirmed risks `[ACK: user — <reason>]`) + paused `FIX` edits, run **Proportion / YAGNI** + any required re-audit, then proceed to Execution Handoff. |
+| `Ready (Goldfish verified)` / `Ready (inline self-review passed)` (or `not run` caveat) | `UserFacing: true, RequestFeedback: true` (+ multi-line `Summary`) | Final handoff edit **only** after all checks and re-audits complete, surfacing the native **Proceed** button. |
 
-Before finishing inline self-review or dispatching Goldfish, diff `implementation_plan.md` against `design_spec.md` directly in this session to surface:
+### 1. Spec-to-Plan Contradiction Check (zero-subagent, when `**Spec:**` exists)
 
-- **Contradictions:** Quote both the spec statement and the plan statement. Never silently revert the plan to match the spec—deeper code reading during `/plan` may mean the plan is right and the spec is stale.
-- **Architectural Additions:** Surface any new dependencies, module boundaries, or external interfaces introduced in the plan that are absent from the spec.
+Diff `implementation_plan.md` against `design_spec.md` directly in this session:
+- **Contradictions:** Quote both statements. Never silently revert the plan to match the spec—deeper code reading during `/plan` may mean the plan is right and the spec is stale.
+- **Architectural Additions:** Surface new dependencies, module boundaries, or external interfaces absent from the spec.
 
-**Control flow & gating:** If any contradiction or unapproved architectural addition is found, pause **before** dispatching Goldfish (or finishing inline review), update `**Status:** Awaiting decisions (spec contradiction)` via `edit_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`, and present the conflicts to the user. Once settled, patch the plan (`UserFacing: false, RequestFeedback: false`) and resume verification. If none are found, keep `UserFacing: false, RequestFeedback: false` and proceed straight to Goldfish dispatch (or complete inline self-review).
+If any conflict or unapproved addition exists, halt before `verify-plan.mjs`/Goldfish by setting `**Status:** Awaiting decisions (spec contradiction)` (`UserFacing: true, RequestFeedback: false`, multi-line `Summary`), present the conflicts, and run the resume transition above once settled.
 
-### Small / Routine Plans (below all Adaptive Gate thresholds)
+### 2. Deterministic Pre-Gate Check (`verify-plan.mjs`)
 
-After clearing the **Spec-to-Plan Contradiction Check** (when `**Spec:**` exists), run this 5-point inline self-review checklist yourself (no subagent dispatch), fix any issues inline (still `UserFacing: false, RequestFeedback: false`), and note in the handoff that `/plan-review` is available on demand:
+Resolve [`verify-plan.mjs`](../../scripts/verify-plan.mjs) relative to this loaded `SKILL.md` path and run:
 
-**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? Add a task for any uncovered requirement.
+```bash
+node "<resolved-script-path>" "<PLAN_PATH>" --cwd "<repo-root>"
+```
 
-**2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
+- **Exit `0` (`ok: true`):** Read `result.authoritativePaths` (which merges `## Consulted Skills & Rules` with repo `AGENTS.md` and `.agents/rules/*.md`) as `[AUTHORITATIVE_PATHS]` and `result.adaptiveGate` for Step 3.
+- **Exit `1` (`ok: false`):** Patch structural errors (`missingPaths`, `invalidLineRanges`, `tasksMissingInterfaces`, `missingAuthoritativePaths`, missing `specPath`, or zero tasks) inline (`UserFacing: false, RequestFeedback: false`) and re-run until `ok: true` (or halt on `Awaiting decisions` with `UserFacing: true, RequestFeedback: false` if a concrete `specPath` or authoritative path is missing on disk).
+- **Exit `2` or runtime failure:** Record `verify-plan.mjs not run` and fall back to manual Adaptive Gate evaluation in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md).
 
-**3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+### 3. Adaptive Gate & Verification Tier
 
-**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+Evaluate `result.adaptiveGate` (`>= 3` tasks, `>= 2` non-test files, or any `[UNVERIFIED]` tag) plus the semantic signals in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) (public API/schema/migration changes, concurrency/async/shared-state logic, or single-file security/auth/billing/infra):
 
-**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous. Confirm removal tasks prune obsolete tests and run reference/build/suite checks rather than adding tombstone tests.
+- **Small / Routine Plans (below all Adaptive Gate thresholds):** Run the 5-point inline self-review checklist yourself (1. **Spec coverage**, 2. **Step scan** / Zero-Decision check, 3. **Type consistency**, 4. **Review Focus** — up to five or `'None — checked'`, 5. **Proportion** & no tombstone tests), fix issues inline, and note in the handoff that `/plan-review` is available on demand.
+- **Substantial Plans (any Adaptive Gate threshold met):**
+  1. Run a quick inline pass on **Spec coverage** and **Review Focus**.
+  2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both isolated Goldfish agents in parallel via `invoke_subagent` (`TypeName="plan-readiness-goldfish"` and `TypeName="codebase-reality-goldfish"`), passing `[PLAN_PATH]` and `[SPEC_PATH]` (when present) to both, and `[AUTHORITATIVE_PATHS]` (from `verify-plan.mjs` / `## Consulted Skills & Rules` plus repo `AGENTS.md` and `.agents/rules/*.md`, excluding `design_spec.md`) to `codebase-reality-goldfish`, enforcing fail-closed retry and `not run` handling.
+  3. Inspect `plan-readiness-goldfish`'s `Paraphrase First` output before findings triage (a wrong or incomplete paraphrase is a defect even on `LGTM`), then classify every finding (`FIX`, `CONTEST`, `ESCALATE`) per `PLAN-REVIEW.md` and apply verified `FIX` edits inline (never unilaterally `CONTEST` a `[Blocker]` or author `[ACK: user — ...]` before an explicit user turn).
+  4. Re-run **Proportion / YAGNI** after applying fixes.
+  5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `[Blocker]` (or `>= 3` `[Major]`) findings were patched (zero unapproved `CONTEST` carryover; escalate on any fix-reversion oscillation per `PLAN-REVIEW.md`).
+  6. If `ESCALATE` decisions remain unsettled, halt with `**Status:** Awaiting decisions (ESCALATE)` (`UserFacing: true, RequestFeedback: false`) and apply the post-`ESCALATE` resume transition once answered.
 
-### Substantial Plans (any Adaptive Gate threshold met)
-
-Triggered automatically when the plan has `>= 3` tasks, `>= 2` production code files, public API/schema/migration changes, concurrency/async/shared-state logic, or any `[UNVERIFIED]` tag:
-
-1. Clear the **Spec-to-Plan Contradiction Check** (when `**Spec:**` exists) and run a quick inline pass on **Spec coverage** (#1) and **Review Focus** (#4).
-2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both fresh read-only `research` subagents in parallel via `invoke_subagent` (**Goldfish 1: Readiness & Comprehension** and **Goldfish 2: Codebase Reality**), passing `[PLAN_PATH]` and `[SPEC_PATH]` (when present) to both lenses and `[AUTHORITATIVE_PATHS]` (from `## Consulted Skills & Rules`, plus repo `AGENTS.md` and `.agents/rules/*.md` when present, or `"none listed"`) to Goldfish 2 (`Codebase Reality`), while enforcing its fail-closed retry/`not run` status rule.
-3. Triage every finding (`FIX`, `CONTEST`, or `ESCALATE`) per [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), applying verified `FIX` edits inline with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }`.
-4. Re-run the **Proportion / YAGNI** check (#5) after applying fixes so patches stay tight rather than bloating into transcripts or speculative abstractions.
-5. Cap re-audits at **at most 1 re-audit**, dispatching only the lens(es) whose `Blocker` findings were patched (carrying settled `CONTEST` rationales/`[ACK: ...]` marks and stopping to escalate on any fix-reversion oscillation per `PLAN-REVIEW.md`). Keep `UserFacing: false, RequestFeedback: false` until the re-audit returns (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
+*Completion criterion*: Contradiction Check, `verify-plan.mjs` (or explicit `verify-plan.mjs not run` fallback), and either inline self-review or `plan-readiness-goldfish` + `codebase-reality-goldfish` review (plus at most 1 re-audit and any post-`ESCALATE` resume) have completed cleanly.
 
 ## Execution Handoff
 
-Only after verification completes (inline self-review, or Goldfish review plus any Blocker re-audit) — or when pausing on unsettled spec contradictions or `ESCALATE` decisions — update the plan's `**Status:**` header line via `edit_file` (e.g., `Ready (Goldfish verified)`, `Ready (inline self-review passed)`, `Awaiting decisions (spec contradiction)`, or `Awaiting decisions (ESCALATE)`) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary`. This single handoff edit produces a real diff and surfaces the native **Proceed** button only once all reviewers have returned.
+Only after verification completes, update the plan's `**Status:**` header line via `edit_file` (e.g., `Ready (Goldfish verified)` or `Ready (inline self-review passed)`, plus any `not run` caveat) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true }` and a multi-line `Summary` so the native **Proceed** button appears cleanly.
 
-Then link [`implementation_plan.md`](file://<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. If the Goldfish review surfaced any `ESCALATE` trade-offs, `CONTEST` calls, or `not run` reviewer status, summarize them concisely above the execution choice; when only the inline self-review ran, mention that `/plan-review` is available on demand. If they have already supplied an execution method, ask them to review the plan and confirm it captures what they want; wait for that review before running the preserved method. Otherwise, ask them to review the plan and choose between `/wave-exec` and `/serial-exec`:
+Link [`implementation_plan.md`](file:///<appDataDir>/brain/<conversation-id>/implementation_plan.md) for your human partner to read. Summarize any `CONTEST` calls or `not run` reviewer status above the execution choice; when only inline self-review ran, mention that `/plan-review` is available on demand.
 
-- **`/wave-exec`** — Dispatches native Swarm workers in dependency waves, provisioning isolated `"share"` workspaces for concurrent multi-worker waves (and `"inherit"` for single-worker waves) and gating integration after each wave. Best when multiple tasks can run in parallel.
-- **`/serial-exec`** — Dispatches one native Swarm worker per task in sequence on the parent working copy (`workspace: "inherit"`), with each worker committing its own task changes cleanly. Best when tasks are tightly coupled or touch overlapping files.
+Because `/wave-exec` and `/serial-exec` set `disable-model-invocation: true`, their metadata is absent from `<skills>` when **Proceed** is clicked. When your human partner clicks **Proceed** (or confirms execution), load the chosen executor via `read_file` before dispatching Swarm workers:
+- [`../wave-exec/SKILL.md`](../wave-exec/SKILL.md) (`/wave-exec`) — Dispatches native Swarm workers in dependency waves, provisioning isolated `"share"` workspaces for concurrent multi-worker waves (and `"inherit"` for single-worker waves) and gating integration after each wave. Best when multiple tasks can run in parallel with disjoint `Files` sets.
+- [`../serial-exec/SKILL.md`](../serial-exec/SKILL.md) (`/serial-exec`) — Dispatches one native Swarm worker per task in sequence on the parent working copy (`workspace: "inherit"`), with each worker committing its own task changes cleanly. Best when tasks are tightly coupled or touch overlapping files.
 
-Recommend one of the two in a single sentence based on how many tasks the plan has and whether their file sets are disjoint.
+Recommend one of the two in a single sentence based on task count and whether their `Files` sets are disjoint.
+
+*Completion criterion*: `**Status:** Ready (...)` is updated with `UserFacing: true, RequestFeedback: true`, the plan is linked via 3-slash `file:///`, executor choice (`../wave-exec/SKILL.md` or `../serial-exec/SKILL.md`) is presented with `read_file` loading instructions for **Proceed**, and execution waits for user confirmation.
