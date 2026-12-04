@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Socratic design exploration and /grill-me interviews before /plan or building features, behavior changes, or new projects. Produces an approved design_spec.md brain artifact with Strategic Goldfish review before writing-plans."
+description: "Run Socratic /grill-me design interviews before /plan or building features, behavior changes, or projects. Produces an approved design_spec.md artifact with Strategic Goldfish review before writing-plans."
 ---
 
 # Brainstorming
@@ -29,11 +29,13 @@ Before you start implementing, you must, in order:
    human partner pick one (see Lay out the approaches).
 2. Write the design doc, short or full (see Size the Work).
 3. Get their approval of that doc.
-4. Invoke the `writing-plans` skill.
+4. Load [../writing-plans/SKILL.md](../writing-plans/SKILL.md) via `read_file` and follow it.
 
 If nothing is open when you write your first message and there's one
-sensible way, steps 1 to 3 happen in that message (see Your First
-Message).
+sensible way, steps 1 and 2 happen immediately: write the short
+`<appDataDir>/brain/<conversation-id>/design_spec.md` (`**Status:** Ready`,
+`UserFacing: true, RequestFeedback: true`) with your first message and ask
+them to approve that artifact (see Your First Message).
 
 Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
@@ -51,18 +53,26 @@ first message using **Tier 1 > Tier 2** research grounding:
    skills as Tier 1 normative authority over Tier 2 existing code precedent.
 2. **Verify live code and shared test infrastructure:** Inspect what they
    referred to, connected implementation code, and shared test
-   infrastructure (fixtures, mocks, helpers). Cite concrete `file:symbol`
-   evidence rather than inferring behavior from filenames, and keep reading
-   until you can explain how the relevant parts work today and what this
-   change touches.
+   infrastructure (fixtures, mocks, helpers). When exploration spans
+   **more than 2 files** or unfamiliar directories, delegate codebase
+   reconnaissance to a `research` subagent via
+   `invoke_subagent(TypeName="research")` with a bounded objective and
+   return contract rather than flooding the main context. Cite concrete
+   `file:symbol` evidence rather than inferring behavior from filenames,
+   and keep reading until you can explain how the relevant parts work
+   today and what this change touches.
 3. **Tag unverified assumptions inline:** Mark unprovable external
-   contracts or runtime assumptions with `[UNVERIFIED]` during research so
-   they carry into `/grill-me` and `/plan`.
+   contracts or runtime assumptions with `[UNVERIFIED]` in research
+   notes and `design_spec.md` so they carry into `/grill-me` and `/plan`;
+   in chat with your human partner, translate them into plain technical
+   assumptions rather than raw bracketed tags.
 4. **Surface `[LEGACY DRIFT]` explicitly:** When nearby existing code
-   conflicts with a Tier 1 rule or skill, flag it as
+   conflicts with a Tier 1 rule or skill, record it internally and in
+   `design_spec.md` as
    `[LEGACY DRIFT: nearby <file:symbol> does X; <rule/skill> requires Y]`
-   and put the Boy-Scout (fix-as-you-go) vs. scoped-exclusion choice on the
-   table during grilling instead of treating nearby code as gospel.
+   and translate that conflict into plain trade-offs in chat (putting the
+   Boy-Scout fix-as-you-go vs. scoped-exclusion choice on the table
+   during grilling instead of treating nearby code as gospel).
 
 Use what you found so every question targets what remains unsettled, rather
 than re-asking facts the project already answers or reopening settled
@@ -94,10 +104,12 @@ Move the work forward, with one of these:
   gets built, ask about the one that would change it most; when its
   choices can be named, sketch each concretely, with what it trades off
   and which you'd pick. If nothing like that is open, there's one
-  sensible way: end with the short design itself (the approach, a line on
-  why the others don't fit, and the design in a few lines) and ask them
-  to approve it. Their approval covers the approach and the design: write
-  the short design doc as approved and go on to the plan.
+  sensible way: summarize the approach, a line on why the others don't
+  fit, and the short design in your message, write
+  `<appDataDir>/brain/<conversation-id>/design_spec.md` with
+  `**Status:** Ready` and `ArtifactMetadata` set to `UserFacing: true,
+  RequestFeedback: true` (plus a multi-line `Summary`), and ask them to
+  approve that artifact before planning.
   Specs are often incomplete, so confirm before you build on one.
 - **They haven't:** one open question, in their own terms, about the
   biggest thing their request leaves unsettled. Say why you're asking:
@@ -151,7 +163,7 @@ questions, with no example answers attached. Their own words carry
 intent that your options can't. Once you know why, when a decision has
 choices you can name, sketch each concretely, with what it trades off
 and which you'd pick (or use `ask_question` when structured selection
-helps — see Native AGY Visuals & Structured Choices). When they say
+helps — see Lay out the approaches). When they say
 "just guess" or "what do you think?", propose something concrete.
 
 **How it gets made.** Every project rests on choices about medium, tools,
@@ -197,19 +209,38 @@ rules/skills, or are ruled out by existing constraints. Sketch the two
 or three that remain concretely enough to picture, grounded in what the
 project actually does, stating **Mechanism, Trade-offs, and
 Failure Conditions** (the concrete condition under which each approach
-fails) for every option. Apply the Combined A+B framing (see Native AGY Visuals
-& Structured Choices) when presenting your lean or recommendation, then
-ask which way they want to go; if they've handed you the how, say you'll
+fails) for every option.
+
+When a concrete trade-off or approach choice has clear, named options
+(only *after* open-ended discovery has established the *why*), use
+`ask_question` with **Combined A+B Recommendation Framing**:
+
+- **Two-way doors & Tier 1 rule-backed choices** (mechanical calls or
+  options clearly favored by a repo rule or skill): place the favored
+  option first prefixed with `(Recommended — <3-5 word evidence>)`.
+- **One-way architectural/product forks** (data model/schema, public
+  API/contract, module boundary, auth/security, or `[LEGACY DRIFT]`
+  fix-vs-contain): **omit `(Recommended)` from `ask_question`** despite
+  the tool's default, order options structurally (e.g., least invasive
+  → most invasive), and place a 1-line **Lean + Flip Condition**
+  (*"Lean A because X; flip to B if Y"*) in the chat prose directly above
+  the widget.
+
+Ask which way they want to go; if they've handed you the how, say you'll
 go with your pick instead. When there's genuinely one sensible way, say
-so in that message and explain why the others don't fit; the design comes
-in the next one. This is for how it gets built; for what they want, get
-them describing first.
+so in that message, explain why the others don't fit, and (for a small
+change) write `<appDataDir>/brain/<conversation-id>/design_spec.md`
+(`**Status:** Ready`, `UserFacing: true, RequestFeedback: true`) so
+they approve the artifact itself; for a project, the full design comes
+next. This is for how it gets built; for what they want, get them
+describing first.
 
 **Show, don't tell.** Whenever seeing would help more than reading,
-sketch it in text: a few lines of what they'd see. Use the built-in
-`generative_ui` skill (see Native AGY Visuals & Structured Choices) to
-render interactive inline visuals right in chat when the look or
-structure itself is theirs to decide:
+sketch it in text: a few lines of what they'd see. Read and use the
+built-in `generative_ui` skill selectively whenever your human partner
+would understand something better by seeing it — UI mockups, layouts,
+user flows, architecture diagrams, timelines, or side-by-side visual
+options:
 
 - something they'll look at: a screen, a page, a printout, a sign
 - a layout or arrangement: of a screen, a room, a schedule
@@ -217,18 +248,27 @@ structure itself is theirs to decide:
 - options that would look different from each other
 - a structure that's easier to see than read: a diagram, a timeline, a map
 
-Use `generative_ui` for inline mockups to react to, side-by-side visual
-options, architecture diagrams, and throwaway interactive prototypes
-right in the conversation — no external browser server or workspace
-scratch files needed.
+Per question, ask: *would they understand this better by seeing it?*
+Mockups, layouts, diagrams, and side-by-side designs benefit from
+`generative_ui` right in the conversation (no external browser server
+and no workspace scratch files needed). Requirements, scope, trade-offs,
+and conceptual choices stay in plain text; a question about a UI topic
+isn't automatically a visual question.
 
 **Spike to feel things out.** Agentic work is waterfall, but very, very
 fast. A quick throwaway build is often the cheapest way to learn what
 they want or whether something works. Offer one when it would help.
 When they just want to spike, get out of the way. Spikes get no tests
 or minimal ones, aren't bulletproof, and skip the plan, implementation,
-and review process. Bring what the spike taught you back into the
-conversation.
+and review process. Keep throwaway spikes inside
+`<appDataDir>/brain/<conversation-id>/scratch/` (or clean the working
+tree before planning) so the repository stays clean. Bring what the
+spike taught you back into the conversation.
+
+*Completion criterion:* The `why` is established, alternatives with
+Mechanism/Trade-offs/Failure Conditions (and Combined A+B framing when
+options are named) have been weighed, any visual ambiguities used
+`generative_ui`, and the human partner has picked an approach.
 
 ## Play It Back
 
@@ -267,6 +307,10 @@ If it grows mid-task, stop, say so, and step up a size.
 If this is really several independent projects, say so, agree on an
 order, and brainstorm them one at a time.
 
+*Completion criterion:* Work size is explicitly classified (`small change`
+vs. `project`), independent projects are split and ordered, and mid-task
+growth steps up a size.
+
 ## The Written Design
 
 Write a plain document a talented builder in the domain could plan
@@ -275,9 +319,13 @@ with these sections so Strategic Goldfish and `/plan` inherit complete
 context:
 
 - `Intent & Why`
-- `Authoritative Skills & Rules` (exact paths consulted)
-- `Goals, Non-Goals, Anti-Goals & Pre-Review Exclusions`
-- `Legacy Drift Decisions` (fix-as-you-go vs. contained/excluded)
+- `Authoritative Skills & Rules` (exact paths consulted — carried verbatim
+  into `implementation_plan.md`'s `## Consulted Skills & Rules`)
+- `Goals, Non-Goals, Anti-Goals & Pre-Review Exclusions` (tag any
+  user-confirmed Tier-1 exclusions or accepted assumptions inline as
+  `[ACK: user — <reason>]` only after explicit user confirmation)
+- `Legacy Drift Decisions` (fix-as-you-go vs. contained/excluded, with
+  `[ACK: user — <reason>]` for user-confirmed containment)
 - `Constraints & [UNVERIFIED] Assumptions`
 - `Approaches / Alternatives Weighed` (mechanism, pros, trade-offs,
   Failure Conditions, and technical rejection reasons)
@@ -290,8 +338,8 @@ Goldfish.
 **Where it goes:** write the design doc strictly as an Antigravity brain
 artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` with a
 `**Status:**` header line right below the title. Keep the workspace git
-tree completely clean: never write specs into `docs/plans/` or
-`docs/superpowers/`, and never commit design specs to the repository.
+tree completely clean: never write or commit design specs into the
+repository (such as `docs/plans/`).
 
 - **Small change (no Strategic Goldfish):** write `**Status:** Ready`
   with `ArtifactMetadata` set to `UserFacing: true`,
@@ -314,21 +362,32 @@ completes. Read
 [`../../references/STRATEGIC-REVIEW.md`](../../references/STRATEGIC-REVIEW.md)
 and follow its full protocol:
 
-1. Dispatch both fresh read-only `research` subagents in parallel in a
-   single turn via `invoke_subagent`, passing
-   `<appDataDir>/brain/<conversation-id>/design_spec.md` as
-   `[SPEC_PATH]` and the paths from `Authoritative Skills & Rules` as
-   `[AUTHORITATIVE_PATHS]`.
-2. Triage all findings into **Answered already**, **Minor**, and
-   **Theirs** (max 1 round of user questions) per `STRATEGIC-REVIEW.md`.
+1. Dispatch `strategic-zoom-out-goldfish`
+   (`TypeName="strategic-zoom-out-goldfish"`) and—conditionally when
+   `design_spec.md` records an explicit trade-off or bottleneck in
+   `Approaches / Alternatives Weighed` or `Constraints`—
+   `inventive-catalyst-goldfish` (`TypeName="inventive-catalyst-goldfish"`)
+   in parallel via `invoke_subagent` with zero conversational history.
+   Pass `<appDataDir>/brain/<conversation-id>/design_spec.md` as
+   `[SPEC_PATH]`; for `strategic-zoom-out-goldfish`, pass
+   `[AUTHORITATIVE_PATHS]` from `Authoritative Skills & Rules` merged
+   with repo `AGENTS.md` and `.agents/rules/*.md`. Wait via reactive
+   wakeup while `ArtifactMetadata` stays `UserFacing: false,
+   RequestFeedback: false`.
+2. Triage all findings into **Answered already**, **Declined**, and
+   **Theirs** (max 1 round of user questions; tag user-approved
+   exclusions or risks inline with `[ACK: user — <reason>]`, and run at
+   most one `strategic-zoom-out-goldfish` re-audit if a `"Theirs"`
+   decision pivots the architecture) per `STRATEGIC-REVIEW.md`.
 3. Update `<appDataDir>/brain/<conversation-id>/design_spec.md` with
    resolved edits and any user answers, then flip `**Status:**` to
    `Ready` (or `Ready (strategic review incomplete — <lens> not run)`
    with explicit `Reviewer Status` caveat per `STRATEGIC-REVIEW.md`) via
    `edit_file` with `ArtifactMetadata` set to `UserFacing: true`,
    `RequestFeedback: true`, and a multi-line `Summary`, alongside a
-   short list of the calls you made so they can check those while
-   reading.
+   short list of the calls you made and transparent disclosure of any
+   dismissed (`Declined` or `Answered already`) `[Blocker]`/`[Major]`
+   findings.
 
 *Completion criterion:* `design_spec.md` includes all required sections,
 completes Strategic Goldfish (for project-sized specs) with at most one
@@ -338,18 +397,26 @@ RequestFeedback: true` only on final handoff.
 <HARD-GATE>
 Nothing gets built until your human partner approves the design doc
 (`<appDataDir>/brain/<conversation-id>/design_spec.md` with
-`RequestFeedback: true`): the short one for a small change, the full
-one for a project. Building includes writing product code, scaffolding,
-installing dependencies, creating projects, and invoking an
-implementation skill. Reading and exploring are fine.
+`**Status:** Ready` and `UserFacing: true, RequestFeedback: true`): the
+short one for a small change, the full one for a project. Building
+includes writing product code, scaffolding, installing dependencies,
+creating projects, and invoking an implementation skill. Reading and
+exploring are fine.
 
 Two exceptions. If they opted out of the questions, the skill is done
 and the gate goes with it. A spike they said yes to may be built; it
-stays labeled throwaway, and keeping what it produced is a new request
-that comes back through this gate.
+stays labeled throwaway in `<appDataDir>/brain/<conversation-id>/scratch/`,
+and keeping what it produced is a new request that comes back through
+this gate.
 
-After the design doc is approved, the next step is the plan: invoke
-`writing-plans` and no other skill.
+After the design doc is approved, the next step is the plan: load
+[../writing-plans/SKILL.md](../writing-plans/SKILL.md) via `read_file`
+and follow it (and no other skill).
+
+*Completion criterion:* `design_spec.md` is approved with
+`RequestFeedback: true` (or the user opted out), and
+`../writing-plans/SKILL.md` is loaded via `read_file` before any
+implementation begins.
 </HARD-GATE>
 
 ## Red Flags
@@ -362,36 +429,3 @@ After the design doc is approved, the next step is the plan: invoke
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
 | "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
-
-## Native AGY Visuals & Structured Choices
-
-Antigravity provides native in-chat primitives for visual exploration
-and concrete trade-off selection — use them selectively, as tools rather
-than modes:
-
-- **Inline interactive visuals (`generative_ui`):** Read and use the
-  built-in `generative_ui` skill whenever your human partner would
-  understand something better by seeing it — UI mockups, layouts, user
-  flows, architecture diagrams, timelines, or side-by-side visual
-  options. Everything renders inline in chat with no external browser
-  server and no workspace scratch files.
-  Per question, ask: *would they understand this better by seeing it?*
-  Mockups, layouts, diagrams, and side-by-side designs benefit from
-  `generative_ui`. Requirements, scope, trade-offs, and conceptual
-  choices stay in plain text. A question about a UI topic isn't
-  automatically a visual question.
-- **Structured multiple-choice (`ask_question`) — Combined A+B Recommendation Framing:**
-  Use `ask_question` when a concrete trade-off or approach choice has
-  clear, named options—only *after* open-ended discovery has established
-  the *why* ("Options steer. Ask them to describe it first."). Frame
-  recommendations by decision reversibility:
-  - **Two-way doors & Tier 1 rule-backed choices** (mechanical calls or
-    options clearly favored by a repo rule or skill): place the favored
-    option first prefixed with `(Recommended — <3-5 word evidence>)`.
-  - **One-way architectural/product forks** (data model/schema, public
-    API/contract, module boundary, auth/security, or `[LEGACY DRIFT]`
-    fix-vs-contain): **omit `(Recommended)` from `ask_question`**
-    despite the tool's default, order options structurally (e.g., least
-    invasive → most invasive), and place a 1-line **Lean + Flip Condition**
-    (*"Lean A because X; flip to B if Y"*) in the chat prose directly
-    above the widget.
