@@ -101,3 +101,103 @@ test('plan-exec skills support prune-verify removal tasks without tombstone test
   assert.match(se, /planned verification/i);
   assert.doesNotMatch(se, /task-scoped red-green verification/i);
 });
+
+test('SWARM-BOARD.md and executors migrate to plan.json and prohibit view.json', () => {
+  const sb = readPluginFile('references/SWARM-BOARD.md');
+  const we = readPluginFile('skills/wave-exec/SKILL.md');
+  const se = readPluginFile('skills/serial-exec/SKILL.md');
+
+  assert.match(sb, /\.system_generated\/swarm\/plan\.json/);
+  assert.match(sb, /"goal"/);
+  assert.match(sb, /"tasks"/);
+  assert.match(sb, /"threads"/);
+  assert.match(sb, /never\s+write.*view\.json/i);
+  assert.match(sb, /view\.json.*overrides.*plan\.json/i);
+  assert.match(sb, /hive\.js.*board\.jsonl|board\.jsonl.*hive\.js/is);
+  assert.match(sb, /\[done\]/);
+  assert.match(sb, /zero\s+`?@`?\s*mentions/i);
+  assert.match(sb, /Screenshot:/);
+  assert.match(sb, />=\s*2|at least 2/i);
+  assert.match(sb, /<last-seen-seq>.*0|initialized to `0`/is);
+  assert.match(sb, /swarm\{action:\s*"model"/);
+
+  for (const [name, doc] of [
+    ['wave-exec', we],
+    ['serial-exec', se],
+  ]) {
+    assert.match(doc, /plan\.json/, `${name} must reference plan.json`);
+    assert.doesNotMatch(doc, /view\.json/, `${name} must not reference view.json`);
+  }
+});
+
+test('wave-exec and serial-exec enforce H1 headings, Turn 1 preflight, EGM brief propagation, wait loop, and finalization', () => {
+  const we = readPluginFile('skills/wave-exec/SKILL.md');
+  const se = readPluginFile('skills/serial-exec/SKILL.md');
+
+  assert.match(we, /^# Wave Execution$/m);
+  assert.match(se, /^# Serial Execution$/m);
+
+  for (const [name, doc] of [
+    ['wave-exec', we],
+    ['serial-exec', se],
+  ]) {
+    assert.match(doc, /\*\*Status:\*\*\s*Ready/, `${name} must check **Status:** Ready`);
+    assert.match(doc, /git status --porcelain/, `${name} must check git status --porcelain`);
+    assert.match(doc, /git rev-parse --verify HEAD/, `${name} must check git rev-parse --verify HEAD`);
+
+    assert.match(doc, /\[SPEC_PATH\]|Spec\b/, `${name} must pass Spec in worker briefs`);
+    assert.match(doc, /Consulted Skills & Rules/, `${name} must pass Consulted Skills & Rules in worker briefs`);
+    assert.match(doc, /Never call swarm\{action:\s*"add"\}/, `${name} must forbid worker sub-helpers`);
+    assert.match(doc, /\[UNVERIFIED\]/, `${name} must define [UNVERIFIED] worker handling`);
+
+    assert.match(doc, /git diff --name-only/, `${name} must run git diff --name-only boundary check`);
+    assert.match(doc, /revert.*escalat|escalat.*revert/is, `${name} must define revert/escalate action on out-of-scope edits`);
+
+    assert.match(doc, /<last-seen-seq>.*0|0.*<last-seen-seq>/is, `${name} must initialize <last-seen-seq> to 0`);
+    assert.match(doc, /mentions_only:\s*false/, `${name} must use mentions_only: false on swarm_wait`);
+
+    assert.match(doc, /walkthrough\.md/, `${name} must specify walkthrough.md`);
+    assert.match(doc, /<appDataDir>\/brain\/<conversation-id>\/walkthrough\.md/, `${name} must specify brain path for walkthrough.md`);
+    assert.match(doc, /RequestFeedback:\s*false/, `${name} must set RequestFeedback: false`);
+    assert.match(doc, /\*\*Status:\*\*\s*Completed/, `${name} must set **Status:** Completed`);
+
+    assert.match(doc, /(?:wave|serial)-integrator/, `${name} must define Section 4 repair-worker fallback`);
+    assert.match(doc, /max\s*2/i, `${name} must define retry cap`);
+
+    assert.match(doc, /file:\/\/\//, `${name} must use 3-slash file:/// URIs`);
+    assert.doesNotMatch(doc, /file:\/\/(?!\/)/, `${name} must not use 2-slash file:// URIs`);
+  }
+});
+
+test('wave-exec enforces disjoint concurrent waves, share worktree rules, cherry-pick recovery, and post-landing verifier', () => {
+  const we = readPluginFile('skills/wave-exec/SKILL.md');
+
+  assert.match(we, /disjoint/i);
+  assert.match(we, /shared.*(?:ports|DBs|resources)|(?:ports|DBs|resources).*disjoint/is);
+  assert.match(we, /\.gitignore.*(?:node_modules|\.venv|\.env)/is);
+  assert.match(we, /ln -s/);
+  assert.match(we, /workspace:\s*"inherit"/);
+
+  // Replacement worker rules: explicit workspace: "share" without fork across killed share worktrees, plus inherit dirty-tree reset
+  assert.match(we, /<roster-name>-2.*workspace:\s*"share"|workspace:\s*"share".*<roster-name>-2/is);
+  assert.match(we, /never.*fork.*share|never.*pass.*fork/is);
+  assert.match(we, /git checkout -- \./);
+
+  // Cherry-pick abort + wave-integrator + sharded branch enumeration + post-landing verifier + monitor
+  assert.match(we, /git cherry-pick --abort/);
+  assert.match(we, /wave-integrator/);
+  assert.match(we, /<name>-1\.\.<name>-k/);
+  assert.match(we, /swarm\{action:\s*"status"\}/);
+  assert.match(we, /verifier[\s\S]*Section 3|Section 3[\s\S]*verifier|post-landing[\s\S]*verifier|after Step 3\.2[\s\S]*verifier/i);
+  assert.match(we, /swarm_monitor/);
+});
+
+test('serial-exec defines scoped dirty-tree reset before replacement worker', () => {
+  const se = readPluginFile('skills/serial-exec/SKILL.md');
+
+  assert.match(se, /git checkout -- \./);
+  assert.match(se, /Create:.*Test:|declared.*Create:/is);
+  assert.match(se, /unrelated untracked|outside.*Files:/is);
+  assert.match(se, /escalate/i);
+  assert.match(se, /<roster-name>-2/);
+});
