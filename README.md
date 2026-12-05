@@ -9,7 +9,7 @@ Rather than registering duplicate `/grill-me` or `/plan` slash commands, `agy-pl
 | Component | Invocation | Role | File |
 | --- | --- | --- | --- |
 | `brainstorming` | Model-invoked (enhances built-in `/grill-me`) | Socratic design exploration and `/grill-me` interviews with Tier 1 rules/skills grounding, combined A+B recommendation framing, native visuals (`generative_ui`), structured choices (`ask_question`), and Strategic Goldfish pre-plan review (`references/STRATEGIC-REVIEW.md`) to produce an approved `design_spec.md` brain artifact. | [`skills/brainstorming/SKILL.md`](skills/brainstorming/SKILL.md) |
-| `writing-plans` | Model-invoked (enhances built-in `/plan`) | Turns an approved spec or requirements into Zero-Decision bite-sized TDD tasks with `Consumes`/`Produces` interfaces, `verify-plan.mjs` deterministic checks, adaptive Goldfish verification, and Step 5 per-task commits in `implementation_plan.md`. | [`skills/writing-plans/SKILL.md`](skills/writing-plans/SKILL.md) |
+| `writing-plans` | Model-invoked (enhances built-in `/plan`) | Turns an approved spec or requirements into Zero-Decision bite-sized tasks with right-sized verification (`red-green` TDD for executable logic, `edit-validate` for config/CI/infra/docs, `prune-verify` for removals), `Consumes`/`Produces` interfaces, `verify-plan.mjs` deterministic checks, adaptive Goldfish verification, and per-task commits in `implementation_plan.md`. | [`skills/writing-plans/SKILL.md`](skills/writing-plans/SKILL.md) |
 | `/plan-review` | User-invoked (`/plan-review`) | Runs `verify-plan.mjs` and fresh-context Goldfish reviews (Readiness & Comprehension + Codebase Reality) on any implementation plan on demand. | [`skills/plan-review/SKILL.md`](skills/plan-review/SKILL.md) |
 | `/wave-exec` | User-invoked (`/wave-exec`) | Executes an implementation plan in disjoint dependency waves via native Swarm workers (`workspace: "share"` mandatory for 2+ concurrent editing workers) and `plan.json` Swarm Overview state, landing worker-owned per-task commits. | [`skills/wave-exec/SKILL.md`](skills/wave-exec/SKILL.md) |
 | `/serial-exec` | User-invoked (`/serial-exec`) | Executes an implementation plan sequentially task-by-task via native Swarm workers on the parent working copy with `plan.json` Swarm Overview state, preserving worker-owned per-task commits. | [`skills/serial-exec/SKILL.md`](skills/serial-exec/SKILL.md) |
@@ -27,7 +27,7 @@ Additional plugin files: [`plugin.json`](plugin.json) (manifest) and [`assets/lo
 
 ## Installation
 
-This plugin has zero external runtime dependencies—no MCP servers, hooks, or build step (Node.js is only required to run `scripts/verify-plan.mjs` and the local contract tests). Both the Antigravity app and the `agy` CLI share plugins installed under `~/.gemini/config/plugins/`.
+This plugin has zero external runtime dependencies—no MCP servers, hooks, or build step (Node.js is only required to run `scripts/verify-plan.mjs` and its unit tests). Both the Antigravity app and the `agy` CLI share plugins installed under `~/.gemini/config/plugins/`.
 
 ### Option 1: Install with the `agy` CLI (recommended)
 
@@ -59,17 +59,17 @@ Use an **absolute source path** in `ln -s`, because relative symlink targets res
 
 ## Verify
 
-Start a new session (or reload the Antigravity app and confirm **AGY Plan & Exec** is enabled under **Customizations**), then verify the installation and static contract suite from a terminal:
+Start a new session (or reload the Antigravity app and confirm **AGY Plan & Exec** is enabled under **Customizations**), then verify the plugin manifest, skills, agents, and rules from a terminal:
 
 ```bash
 agy plugin list
 agy plugin validate --strict ~/.gemini/config/plugins/agy-plan-exec
 ```
 
-From a local clone, you can also run the zero-dependency static contract tests (requires Node.js):
+From a local clone, run the unit and CLI tests for `scripts/verify-plan.mjs` (requires Node.js):
 
 ```bash
-node --test tests/*.test.mjs
+node --test tests/verify-plan.test.mjs
 ```
 
 You can also validate the remote repository directly before installing:
