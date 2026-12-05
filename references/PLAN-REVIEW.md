@@ -67,7 +67,7 @@ Classify every finding into one bucket:
 
 After applying `FIX` edits:
 
-- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, or introducing tombstone tests on removals.
+- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, introducing tombstone tests on removals, or inventing synthetic config/prose tests or test-only dependencies when a native validator or contract suffices.
 - **Re-Audit Cap & Anti-Self-Dealing Rule:** Run **at most 1 re-audit**, triggering whenever **any `[Blocker]` OR `>= 3` `[Major]` findings** were patched, and dispatching only the Goldfish lens(es) whose patched findings meet that trigger. **Exclude unapproved Elephant `CONTEST` rationales from re-audits**—pass zero author justification, identical to initial dispatch. Only `[ACK: user — <reason>]` tags authored **after** an explicit user turn survive re-audit; the Elephant must never author `[ACK: user — ...]` before an explicit user turn.
 - **Fix-Reversion Oscillation Stop:** If a re-audit finding would be resolved by reverting a prior fix, stop and `ESCALATE` the trade-off to the user. Stop after 1 re-audit; if a residual risk remains, escalate it and mark `[ACK: user — <reason>]` only after the user explicitly accepts it.
 - **Handoff & Post-`ESCALATE` Resume:**

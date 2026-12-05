@@ -7,7 +7,7 @@ description: Write verified implementation_plan.md plans from design_spec.md or 
 
 ## Overview
 
-Write implementation plans that satisfy the **Zero-Decision Rule**: assume Swarm workers write idiomatic function bodies from exact interfaces and tests, and close every `Left to Builder` design, API, schema, and edge-case choice upfront rather than leaving choices open. Document exact file paths, symbol names and signatures, spec values, and pinning tests in bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write implementation plans that satisfy the **Zero-Decision Rule**: assume Swarm workers implement from exact interfaces, spec values, and right-sized verification, closing every `Left to Builder` design, API, schema, and edge-case choice upfront rather than leaving choices open. Document exact file paths, symbol names and signatures (or exact declarative blocks), spec values, and checkable verification in bite-sized tasks. DRY. YAGNI. Right-sized verification. Frequent commits.
 
 **Context:** At execution time, `/wave-exec` automatically provisions isolated `"share"` workspaces for concurrent multi-worker waves (no manual git worktree setup required).
 
@@ -19,7 +19,7 @@ If `design_spec.md` covers multiple independent subsystems, split them into sepa
 
 When building from `design_spec.md`, bridge its sections explicitly into the plan:
 - Copy every path from `design_spec.md`'s `## Authoritative Skills & Rules` verbatim into `## Consulted Skills & Rules` (plus repo `AGENTS.md`, `.agents/rules/*.md`, and newly scanned domain skills).
-- Resolve every `Left to Builder` item into concrete task contracts (`Files`, `Interfaces`, signatures, values, and tests) so single-task workers make zero unstated decisions.
+- Resolve every `Left to Builder` item into concrete task contracts (`Files`, `Interfaces`, signatures, values, and verification) so single-task workers make zero unstated decisions.
 - Carry every `Anti-Goals` item into `## Global Constraints` alongside version floors, dependency limits, naming/copy rules, and platform constraints.
 
 Before defining tasks, map out which files will be created, modified, or deleted and what each one is responsible for:
@@ -35,9 +35,10 @@ Before defining tasks, map out which files will be created, modified, or deleted
 
 A task is the smallest unit that carries its own verification cycle and is worth a fresh reviewer's gate: fold setup, scaffolding, and documentation into the task whose deliverable needs them, and split only where a reviewer could meaningfully reject one task while approving its neighbor.
 
-**Each step is one action with a checkable result:**
-- **Behavior added or changed (red-green):** Write the failing test → Run to verify it fails → Implement minimal code → Run to verify it passes → Commit.
-- **Pure removal (prune-verify):** Prune obsolete tests → Delete target code/files and references → Run reference, build, and existing-suite checks → Commit.
+**Each step is one action with a checkable result — match the verification archetype to what changes:**
+- **Executable behavior added or changed (`red-green`):** Write the failing test → Run to verify it fails → Implement minimal code → Run to verify it passes → Commit. *(Functions, scripts, services, parsers, APIs, state transitions.)*
+- **Declarative, config, CI, infra, schema, or docs changes (`edit-validate`):** Apply exact change → Run native validator/linter/build/runtime check → Commit. *(CI YAML, IaC, manifests, config, migrations/schema, docs, prompts/skills/rules, or glue wiring with no new branching logic.)*
+- **Pure removal (`prune-verify`):** Prune obsolete tests → Delete target code/files and references → Run reference, build, and existing-suite checks → Commit.
 
 ### Plan Document Header
 
@@ -68,14 +69,14 @@ A task is the smallest unit that carries its own verification cycle and is worth
 
 ## Review Focus
 
-[Up to five (or `'None — checked'`) uncovered input classes or failure modes implied by the spec — one line each, with its pinning test added to the owning task.]
+[Up to five (or `'None — checked'`) uncovered input classes or failure modes implied by the spec — one line each, pinned in the owning task via a unit test or native validation/config contract.]
 
 ---
 ```
 
-**Authoring `## Review Focus`:** With `design_spec.md` in front of you, list up to five (or `'None — checked'` if none apply) input classes or failure modes the spec implies that no task's tests exercise yet—one line each, naming the condition and expected behavior, most likely first. The spec's silence on an input is not permission for that input to break the software. For each line listed, add the test that pins it to the task that owns the code, in that task's own step style.
+**Authoring `## Review Focus`:** With `design_spec.md` in front of you, list up to five (or `'None — checked'` if none apply) input classes or failure modes the spec implies that no task's verification exercises yet—one line each, naming the condition and expected behavior, most likely first. The spec's silence on an input is not permission for that input to break the software. For each line listed, pin it in the owning task using that task's archetype: a unit test for `red-green` behavior, or an explicit config/schema contract plus its native validator or runtime check for `edit-validate` changes—never by inventing synthetic config-parsing scripts.
 
-### Task Structure
+### Task Structure (Executable Behavior — red-green)
 
 ````markdown
 ### Task N: [Component Name]
@@ -84,7 +85,7 @@ A task is the smallest unit that carries its own verification cycle and is worth
 - Create: `exact/path/to/file.py`
 - Modify: `exact/path/to/existing.py:123-145`
 - Delete: `exact/path/to/obsolete.py` (when removing files)
-- Test: `tests/exact/path/to/test.py`
+- Test: `tests/exact/path/to/test.py` (omit when no test file is touched)
 
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks — exact signatures]
@@ -120,6 +121,16 @@ git commit -m "feat: add specific feature"
 ```
 ````
 
+### Declarative, Config, Infra & Docs Tasks (`edit-validate`)
+
+When a task edits declarative artifacts (CI YAML, IaC, manifests, config, migrations/schema, docs, prompts/skills/rules, or glue wiring with no new branching logic), omit `- Test:` from `**Files:**` and replace Steps 1–5 with:
+
+- [ ] **Step 1: Apply exact change to `exact/path/to/config.yml`** — specify exact keys, blocks, spec values, or copy so the worker makes zero unstated decisions.
+- [ ] **Step 2: Validate with native verifier** — run the artifact's native validator, linter, typecheck/build, or dry-run (e.g., `glab ci lint`, `terraform validate`, `ansible-lint`, `agy plugin validate --strict`, schema check) with exact `Expected:` output; when only the target platform can evaluate the change, record an explicit runtime/MR check.
+- [ ] **Step 3: Commit**
+
+Match verification to the artifact. Write unit tests for executable code (or when the repository already has an established config-test harness). Never invent synthetic config-parsing scripts, add test-only dependencies (e.g., `js-yaml`), or create new CI test jobs solely to force red-green TDD onto declarative files when a native validator, linter, build, or platform check is the real verifier.
+
 ### Removal Tasks (Code, File, or Feature Deletion)
 
 When a task removes code without adding new behavior, replace Steps 1–5 with:
@@ -134,15 +145,15 @@ Tests specify **active requirements**, not deletion history. Add an absence test
 ### What a Step Contains
 
 A step is done when the implementer can write exactly one reasonable thing from it:
-- **Test step:** exact test name and assertions as code, using exact spec values.
-- **Code step:** exact signature (name, parameters, return type), target file, and spec values; include a body only for an algorithm not determined by the signature and tests, or exact fixed copy.
-- **Verification step:** exact command and expected passing output.
+- **Test step (`red-green` tasks):** exact test name and assertions as code, using exact spec values.
+- **Code / change step:** exact signature (name, parameters, return type) or exact declarative keys/blocks, target file, and spec values; include a body only for an algorithm not determined by the signature and tests, or exact fixed copy/config.
+- **Verification step:** exact command (test runner, native validator, linter, or build) and expected passing output.
 - **Cross-task reference:** rely on the earlier task's `Interfaces` block rather than repeating its code.
 - **Unverified assumptions:** mark unverified external contracts or runtime assumptions inline with `[UNVERIFIED: <what needs verifying>]`. Annotate or replace with `[ACK: user — <reason>]` strictly after an explicit user turn accepting the risk—never author `[ACK: user — ...]` prior to user confirmation.
 
 Avoid both transcripts (a plan longer than the code it describes) and non-decisions ("TBD", "handle edge cases", "add appropriate validation", or undefined symbols).
 
-*Completion criterion*: Every task has concrete `Files`, `Interfaces` (`Consumes`/`Produces`), checkable steps (`Step 5: Commit` or 4-step removal), `Review Focus` tests pinned, and zero `TBD` or `Left to Builder` gaps.
+*Completion criterion*: Every task has concrete `Files`, `Interfaces` (`Consumes`/`Produces`), checkable steps (5-step red-green, 3-step edit-validate, or 4-step prune-verify), `Review Focus` items pinned via right-sized verification, and zero `TBD` or `Left to Builder` gaps.
 
 ## Plan Verification
 
@@ -178,7 +189,7 @@ node "<resolved-script-path>" "<PLAN_PATH>" --cwd "<repo-root>"
 
 Evaluate `result.adaptiveGate` (`>= 3` tasks, `>= 2` non-test files, or any `[UNVERIFIED]` tag) plus the semantic signals in [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) (public API/schema/migration changes, concurrency/async/shared-state logic, or single-file security/auth/billing/infra):
 
-- **Small / Routine Plans (below all Adaptive Gate thresholds):** Run the 5-point inline self-review checklist yourself (1. **Spec coverage**, 2. **Step scan** / Zero-Decision check, 3. **Type consistency**, 4. **Review Focus** — up to five or `'None — checked'`, 5. **Proportion** & no tombstone tests), fix issues inline, and note in the handoff that `/plan-review` is available on demand.
+- **Small / Routine Plans (below all Adaptive Gate thresholds):** Run the 5-point inline self-review checklist yourself (1. **Spec coverage**, 2. **Step scan** / Zero-Decision check, 3. **Type consistency**, 4. **Review Focus** — up to five or `'None — checked'`, 5. **Proportion** & right-sized verification (no tombstone or synthetic config tests)), fix issues inline, and note in the handoff that `/plan-review` is available on demand.
 - **Substantial Plans (any Adaptive Gate threshold met):**
   1. Run a quick inline pass on **Spec coverage** and **Review Focus**.
   2. Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and dispatch both isolated Goldfish agents in parallel via `invoke_subagent` (`TypeName="plan-readiness-goldfish"` and `TypeName="codebase-reality-goldfish"`), passing `[PLAN_PATH]` and `[SPEC_PATH]` (when present) to both, and `[AUTHORITATIVE_PATHS]` (from `verify-plan.mjs` / `## Consulted Skills & Rules` plus repo `AGENTS.md` and `.agents/rules/*.md`, excluding `design_spec.md`) to `codebase-reality-goldfish`, enforcing fail-closed retry and `not run` handling.
