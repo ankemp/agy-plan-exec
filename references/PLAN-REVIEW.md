@@ -55,19 +55,27 @@ Wait via reactive wakeup: end the turn or handle non-conflicting work after disp
 
 *Completion criterion:* Both `plan-readiness-goldfish` and `codebase-reality-goldfish` are dispatched in parallel, awaited via reactive wakeup, and recorded as `completed` or explicit `not run` after retry.
 
-## 3. Triage, Bloat Guard & Re-Audit Cap
+## 3. Triage, Materiality Rubric, Bloat Guard & Re-Audit Cap
 
 In the Elephant session, inspect `plan-readiness-goldfish`'s **Paraphrase First** output before triaging findings—a missing, incomplete, or inaccurate paraphrase is a real plan defect that must be fixed even when `## Findings` is `LGTM`.
 
+### Severity & Materiality Rubric
+
+Evaluate Goldfish findings against this materiality bar before patching:
+
+- **`[Blocker]`:** Concrete contract, schema, type, path, Tier-1, or runtime failure reachable under realistic production inputs, OR a `Paraphrase First` comprehension gap.
+- **`[Major]`:** Material design/correctness gap, missing Tier-1-compliant reuse, or **defensive/test bloat** (redundant internal guards inside trusted boundaries, premature abstractions, tombstone/synthetic config tests, or bloated pathological test matrices).
+- **Non-material (do not pad the plan):** Pathological edge cases, internal-caller-contract paranoia, speculative future scale, or style/phrasing nits.
+
 Classify every finding into one bucket:
 
-- **`FIX`:** Verified defect, contradiction, or ambiguity → patch the plan inline via `edit_file` or `write_file`. Keep `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false` while patching or while any re-audit subagent is pending (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
-- **`CONTEST`:** False alarm on a `[Major]` finding only → cite checkable evidence in the plan or live repository. **`[Blocker]` findings require `FIX` or `ESCALATE`—never unilateral Elephant `CONTEST` without explicit user sign-off.** **Comprehension or paraphrase gaps cannot be contested**—if a fresh reader misread the plan, a Swarm worker will too.
-- **`ESCALATE`:** Resolving the finding requires a product or architectural trade-off unsettled by the spec, depends on knowledge outside all reviewed files, or involves a disputed `[Blocker]` → pause dependent edits and present the trade-off to the user before execution. Do not add context solely to appease a zero-context reviewer; add context when a Swarm worker or human reader needs it, and use `ESCALATE` when only knowledge outside all reviewed files settles a finding.
+- **`FIX`:** Verified material defect, contradiction, bloat, or ambiguity → patch the plan inline via `edit_file` or `write_file`. Verify materiality before patching—never silently `FIX` a speculative or inflated finding by adding defensive guards or test bloat. Keep `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false` while patching or while any re-audit subagent is pending (never set `RequestFeedback: true` in the same turn as dispatching a review or re-audit subagent).
+- **`CONTEST`:** False alarm or non-material speculative nit on a `[Major]` finding only → cite checkable evidence in the plan or live repository. **`[Blocker]` findings require `FIX` or `ESCALATE`—never unilateral Elephant `CONTEST` without explicit user sign-off.** **Comprehension or paraphrase gaps cannot be contested**—if a fresh reader misread the plan, a Swarm worker will too.
+- **`ESCALATE`:** Resolving the finding requires a product or architectural trade-off unsettled by the spec, depends on knowledge outside all reviewed files, or involves a disputed or inflated/speculative `[Blocker]` asking for defensive code or test bloat → pause dependent edits and present the trade-off to the user before execution rather than silently padding the plan to appease the reviewer. Do not add context solely to appease a zero-context reviewer; add context when a Swarm worker or human reader needs it, and use `ESCALATE` when only knowledge outside all reviewed files settles a finding.
 
 After applying `FIX` edits:
 
-- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions, introducing tombstone tests on removals, or inventing synthetic config/prose tests or test-only dependencies when a native validator or contract suffices.
+- **Proportion & YAGNI Guard:** Re-check patched sections so fixes stay proportional and YAGNI-aligned—tighten contracts and boundaries rather than pasting full function transcripts, adding speculative abstractions or redundant internal defensive guards, ballooning edge-case test matrices, introducing tombstone tests on removals, or inventing synthetic config/prose tests or test-only dependencies when a native validator or contract suffices.
 - **Re-Audit Cap & Anti-Self-Dealing Rule:** Run **at most 1 re-audit**, triggering whenever **any `[Blocker]` OR `>= 3` `[Major]` findings** were patched, and dispatching only the Goldfish lens(es) whose patched findings meet that trigger. **Exclude unapproved Elephant `CONTEST` rationales from re-audits**—pass zero author justification, identical to initial dispatch. Only `[ACK: user — <reason>]` tags authored **after** an explicit user turn survive re-audit; the Elephant must never author `[ACK: user — ...]` before an explicit user turn.
 - **Fix-Reversion Oscillation Stop:** If a re-audit finding would be resolved by reverting a prior fix, stop and `ESCALATE` the trade-off to the user. Stop after 1 re-audit; if a residual risk remains, escalate it and mark `[ACK: user — <reason>]` only after the user explicitly accepts it.
 - **Handoff & Post-`ESCALATE` Resume:**

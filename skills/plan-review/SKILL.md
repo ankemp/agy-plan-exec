@@ -38,7 +38,7 @@ Enforce the fail-closed retry and `not run` status rules from `PLAN-REVIEW.md`.
 
 ## 3. Triage & Report
 
-Inspect `plan-readiness-goldfish`'s **Paraphrase First** output against the plan's intent before triaging findings—a missing or wrong paraphrase is a real plan defect even when `## Findings` is `LGTM`. Classify every finding into `FIX`, `ESCALATE`, or `CONTEST` per `PLAN-REVIEW.md` (`[Blocker]` findings require `FIX` or `ESCALATE`—never unilateral `CONTEST`; comprehension gaps cannot be contested). Output a concise chat report containing:
+Inspect `plan-readiness-goldfish`'s **Paraphrase First** output against the plan's intent before triaging findings—a missing or wrong paraphrase is a real plan defect even when `## Findings` is `LGTM`. Classify every finding into `FIX`, `ESCALATE`, or `CONTEST` per `PLAN-REVIEW.md` (`[Blocker]` findings require `FIX` or `ESCALATE`—never unilateral `CONTEST`, and route inflated/speculative `[Blocker]` findings to `ESCALATE` rather than silently adding defensive padding; comprehension gaps cannot be contested). Output a concise chat report containing:
 
 - **Reviewer Status**: `completed` or `not run` for each Goldfish lens (plus `verify-plan.mjs not run` if applicable).
 - **Goldfish 1 Paraphrase**: verbatim `Paraphrase First` output from `plan-readiness-goldfish` (or `not run`).
