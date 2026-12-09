@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Run Socratic /grill-me design interviews before /plan or building features, behavior changes, or projects. Produces an approved design_spec.md artifact with Strategic Goldfish review before writing-plans."
+description: "Run Socratic /grill-me design interviews for open-ended features, behavior changes, or projects, producing an approved design_spec.md artifact with Strategic Goldfish review before writing-plans."
 ---
 
 # Brainstorming

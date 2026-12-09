@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Write verified implementation_plan.md plans from design_spec.md or /plan requests with Zero-Decision contracts, verify-plan.mjs checks, and Goldfish review.
+description: Write verified implementation_plan.md plans from design_spec.md or /plan requests; triages work type when /plan starts without a spec, then produces Zero-Decision contracts verified with verify-plan.mjs and Goldfish review.
 ---
 
 # Writing Plans
@@ -12,6 +12,24 @@ Write implementation plans that satisfy the **Zero-Decision Rule**: assume Swarm
 **Context:** At execution time, `/wave-exec` automatically provisions isolated `"share"` workspaces for concurrent multi-worker waves (no manual git worktree setup required).
 
 **Save plans to:** `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (using `<slug>-` prefixes when splitting multiple subsystems in one conversation), leaving the workspace git tree clean. Override this path only on explicit user request or an explicit separate workflow.
+
+## Entry Triage
+
+Before researching or authoring a plan, determine whether the work type and scope are already settled:
+
+- **Proceed directly to `## Scope, Spec Bridge & File Structure`** when an approved `design_spec.md` exists in `<appDataDir>/brain/<conversation-id>/` (or the user pointed at a concrete spec), or when the `/plan` request already specifies settled requirements and scope (e.g., a bounded bug fix or clear single-purpose change).
+- **Ask straight up via `ask_question`** when `/plan` starts without a spec and the work type, scope, or design choices are open-ended or unclear:
+  - Question: *"What kind of work is this, and how would you like to approach it?"*
+  - Options:
+    1. `(Recommended) Design spec first, then plan` — Run a `/grill-me` interview (`design_spec.md` + Strategic Goldfish) to settle open design choices before writing `implementation_plan.md`.
+    2. `Direct implementation plan` — Requirements are settled; go straight to `implementation_plan.md` (`verify-plan.mjs` + Plan Goldfish).
+    3. `Quick change (no formal plan)` — Skip planning artifacts and implement directly.
+  - Route immediately on the answer:
+    - **Design spec first:** Load [`../brainstorming/SKILL.md`](../brainstorming/SKILL.md) via `read_file` and run the interview; return here after `design_spec.md` is approved.
+    - **Direct implementation plan:** Continue to `## Scope, Spec Bridge & File Structure`.
+    - **Quick change:** Exit `writing-plans` and implement directly following repo Tier 1 rules.
+
+*Completion criterion*: Work type is either already settled (existing spec or bounded `/plan` request) or explicitly chosen via `ask_question` and routed to the matching track.
 
 ## Scope, Spec Bridge & File Structure
 
