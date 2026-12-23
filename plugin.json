@@ -1,7 +1,7 @@
 {
   "name": "agy-plan-exec",
   "displayName": "AGY Plan & Exec",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "End-to-end Antigravity design, planning, and Swarm execution workflow: brainstorming specs, verification-driven plans with isolated Goldfish agents, parallel wave/serial execution, and brain-artifact rules.",
   "author": "ankemp",
   "repository": "https://github.com/ankemp/agy-plan-exec",

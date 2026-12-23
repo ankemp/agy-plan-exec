@@ -24,7 +24,7 @@ Execute `SWARM-BOARD.md` Section 2 Turn 1 startup for Wave 1 and end Turn 1.
 ## 2. Concurrent Wave Dispatch & Wait
 
 For each wave:
-1. Spawn wave workers concurrently via `swarm{action:"add"}` (`workspace: "inherit"` for 1-worker waves, `workspace: "share"` for 2+ concurrent editors) using `SWARM-BOARD.md` Section 3 briefs. For Waves > 1, update `plan.json` after `swarm{action:"add"}` (enumerating sharded pools via `swarm{action:"status"}`).
+1. Spawn wave workers concurrently via `swarm{action:"add"}` (`workspace: "inherit"` for 1-worker waves, `workspace: "share"` for 2+ concurrent editors; pass `model: "<worker-model>"` if resolved per `SWARM-BOARD.md` Section 1) using `SWARM-BOARD.md` Section 3 briefs. For Waves > 1, update `plan.json` after `swarm{action:"add"}` (enumerating sharded pools via `swarm{action:"status"}`).
 2. On Turn 2+, sleep via `swarm_wait{since: <last-seen-seq>, mentions_only: false}` until all active-wave workers post `[done]` or `[blocked]`. Handle `[blocked]`, warm retries, replacements, and quota hot-swaps per `SWARM-BOARD.md` Section 4.
 
 ## 3. Wave Integration Gate

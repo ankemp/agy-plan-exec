@@ -9,6 +9,7 @@ Before spawning any worker:
 2. **Git preflight:** Verify `HEAD` exists (`git rev-parse --verify HEAD` → `<base-sha>`) and the working tree is clean (`git status --porcelain` empty); halt if dirty.
 3. **Partial `[Tasks X-Y]` & resume:** Filter to requested tasks, skip already-checked `- [x]` tasks, and verify upstream `Consumes` prerequisites from earlier tasks exist on `HEAD`. If a plan omits `Consumes`/`Produces` or `Files:`, fall back conservatively to sequential `workspace: "inherit"` execution in document order.
 4. **Roster naming:** Assign each task a unique lowercase job-based roster name (`[a-z0-9-_]`, `<= 24` chars, never `all` or `coordinator`). Retired names cannot be reused; name replacements `<name>-2`, `<name>-3`, and repair workers monotonically (`integrator-1`, `integrator-2`, …).
+5. **Worker model resolution:** Omit `model` by default so workers inherit the coordinator's model. When the user specifies a worker model or asks for a faster/cheaper worker model, run `swarm{action:"models"}` during preflight to resolve an exact available model ID or display name (`<worker-model>`)—never guess or hardcode model names. Pass `model: "<worker-model>"` consistently on every task worker spawn (Turn 1, later waves/tasks, sharded pools, and replacements `<name>-2`). Omit `model` on `integrator-N` repair workers so conflict and failed-gate repairs escalate to the coordinator's model (unless the user explicitly pinned a model for repairs too).
 
 ## 2. Native Swarm Ownership, Turn 1 & `plan.json`
 
@@ -16,7 +17,7 @@ Before spawning any worker:
 - **Board tools unlock on Turn 2** (one turn *after* the first `swarm{action:"add"}`). Initialize `<last-seen-seq>` to `0` and advance it after every `read_board`.
 - **Turn 1 startup sequence:**
   1. Name the swarm via `swarm{action:"title", title:"<Plan Title>"}`.
-  2. Spawn Wave 1 / Task 1 via `swarm{action:"add"}` (omit `model` unless the user requested another) and capture `open_board`.
+  2. Spawn Wave 1 / Task 1 via `swarm{action:"add"}` (pass `model: "<worker-model>"` when resolved in Section 1; otherwise omit `model`) and capture `open_board`.
   3. Write `<appDataDir>/brain/<conversation-id>/.system_generated/swarm/plan.json` with strictly `"goal"`, `"tasks"`, and `"threads"` keys (zero manual status/phase/workstream/reel keys—`hive.js` derives state from `board.jsonl`):
      ```json
      {
@@ -25,7 +26,7 @@ Before spawning any worker:
        "threads": [{ "id": "wave-1", "title": "Wave 1", "goal": "<outcome>", "tasks": ["<roster-name>"] }]
      }
      ```
-  4. Output the coordinator header (`Base SHA`, 3-slash `file:///` plan link, routing list, and `open_board` verbatim on its own line—omitting it if empty) and **end Turn 1** so board tools unlock on Turn 2.
+  4. Output the coordinator header (`Base SHA`, 3-slash `file:///` plan link, routing list including `<worker-model>` if set, and `open_board` verbatim on its own line—omitting it if empty) and **end Turn 1** so board tools unlock on Turn 2.
 - **Bookkeeping cadence:** Rewrite `plan.json` only when adding new waves/workers or replacements—never on routine progress or completion. Batch `implementation_plan.md` checkbox (`- [x]`) updates at wave completion or end of queue rather than rewriting after every serial task.
 
 ## 3. Scoped Worker Brief Contract
@@ -42,9 +43,9 @@ Each fresh worker sees only its public `brief` (plus host `always_on` rules). In
 - **`[blocked]` handling:** Never auto-retry a worker that posted `@coordinator [blocked]` (repo-rule conflict or falsified `[UNVERIFIED]` claim). In concurrent `"share"` waves, let sibling workers finish and land their independent commits cleanly before halting to escalate the blocked task to the user.
 - **Warm retry & replacement (max 2 retries / max 2 replacements before escalating):**
   - On verification, commit, or `Produces` failure, reply via `post_message{text: "@<name> <exact failure>"}` for warm repair.
-  - **Replacing an `"inherit"` worker (`<name>-2`):** Run a scoped dirty-tree reset first—inspect `git status --porcelain`, run **`git restore --staged --worktree .`** (unstaging and reverting tracked edits), and delete only untracked files within the failed task's declared `Create:`/`Test:` paths (halt and escalate if unrelated untracked files exist—never run `git clean`)—then `kill` and `add` `<name>-2` with `workspace: "inherit"` (optional `fork` if warm context helps).
-  - **Replacing a `"share"` worker (`<name>-2`):** Call `swarm{action:"kill", name:"<name>"}` and spawn `<name>-2` with explicit `workspace: "share"`. **Never pass `fork` across a killed `"share"` worktree** (copies deleted worktree paths into history).
-- **Quota recovery (warm hot-swap):** Run `swarm{action:"models"}`, wait until the worker is `waiting`, and switch it via `swarm{action:"model", name:"<name>", model:"<model>"}`—never `kill` and re-`add` on quota exhaustion.
+  - **Replacing an `"inherit"` worker (`<name>-2`):** Run a scoped dirty-tree reset first—inspect `git status --porcelain`, run **`git restore --staged --worktree .`** (unstaging and reverting tracked edits), and delete only untracked files within the failed task's declared `Create:`/`Test:` paths (halt and escalate if unrelated untracked files exist—never run `git clean`)—then `kill` and `add` `<name>-2` with `workspace: "inherit"` (preserving `model: "<worker-model>"` if set; optional `fork` if warm context helps).
+  - **Replacing a `"share"` worker (`<name>-2`):** Call `swarm{action:"kill", name:"<name>"}` and spawn `<name>-2` with explicit `workspace: "share"` (preserving `model: "<worker-model>"` if set). **Never pass `fork` across a killed `"share"` worktree** (copies deleted worktree paths into history).
+- **Quota recovery (warm hot-swap):** Run `swarm{action:"models"}`, wait until the worker is `waiting`, and switch it via `swarm{action:"model", name:"<name>", model:"<model>"}`—never `kill` and re-`add` on quota exhaustion. If the exhausted model was `<worker-model>`, update `<worker-model>` to the replacement model for remaining task worker spawns in this run.
 
 ## 5. Verification & Finalization
 

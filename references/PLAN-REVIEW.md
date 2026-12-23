@@ -25,6 +25,7 @@ Keep `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false` (per `rul
 
 - **`plan-readiness-goldfish`** ([`plan-readiness-goldfish.md`](../agents/plan-readiness-goldfish.md)): pass `[PLAN_PATH]` and optional `[SPEC_PATH]` only.
 - **`codebase-reality-goldfish`** ([`codebase-reality-goldfish.md`](../agents/codebase-reality-goldfish.md)): pass `[PLAN_PATH]`, `[AUTHORITATIVE_PATHS]`, and optional `[SPEC_PATH]`.
+- **Model override:** Leave `Model` unset (`inherit`) by default so both auditors match the parent model's reasoning strength. Pass an explicit `Model` (a portable tier such as `pro` or `flash`, or a specific Gemini selector model when supported) only when the user explicitly requests one.
 
 ### Fail-Closed Reviewer Status
 - If a subagent fails, times out, or returns empty, retry that lens once.

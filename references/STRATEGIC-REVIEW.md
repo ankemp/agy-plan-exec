@@ -9,6 +9,7 @@ While `design_spec.md` sits in `**Status:** Draft (strategic review pending)` wi
 - Resolve concrete absolute `[SPEC_PATH]` (`<appDataDir>/brain/<conversation-id>/design_spec.md` or `<slug>-design_spec.md`).
 - Resolve `[AUTHORITATIVE_PATHS]` from `## Authoritative Skills & Rules` merged with repo `AGENTS.md` and `.agents/rules/*.md` (or `"none listed"`).
 - Spawn [`strategic-zoom-out-goldfish`](../agents/strategic-zoom-out-goldfish.md) via `invoke_subagent(TypeName="strategic-zoom-out-goldfish")` passing **only** `[SPEC_PATH]` and `[AUTHORITATIVE_PATHS]` (zero chat history, zero author justification). Wait via reactive wakeup—do not poll.
+- **Model override:** Leave `Model` unset (`inherit`) by default so the strategic audit matches the parent model's reasoning strength. Pass an explicit `Model` (a portable tier such as `pro` or `flash`, or a specific Gemini selector model when supported) only when the user explicitly requests one.
 
 ### Fail-Closed Reviewer Status
 - If the subagent fails, times out, or returns empty, retry once.

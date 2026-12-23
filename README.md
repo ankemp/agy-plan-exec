@@ -19,9 +19,16 @@ Rather than registering duplicate `/grill-me` or `/plan` slash commands, `agy-pl
 | Planning Rules | Always-on | Enforces `Pre-Flight Skill Protocol` (`Tier 1 > Tier 2` authority + `[LEGACY DRIFT]`) and `Plan Artifact Protocol` (`design_spec.md` and `implementation_plan.md` under `<appDataDir>/brain/<conversation-id>/` with `RequestFeedback` gating). | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | Strategic Review Reference | Shared reference | Single source of truth for fresh-context Strategic Goldfish pre-plan review (`strategic-zoom-out-goldfish`), fail-closed status, receipt-backed declines, and one-round question triage used by `brainstorming`. | [`references/STRATEGIC-REVIEW.md`](references/STRATEGIC-REVIEW.md) |
 | Plan Review Reference | Shared reference | Single source of truth for Structural Risk Adaptive Gate, Dual Goldfish dispatch (`plan-readiness-goldfish` + `codebase-reality-goldfish`), design-first triage, disk-verified patching, receipt-backed `CONTEST`, and convergence re-audits shared by `writing-plans` and `/plan-review`. | [`references/PLAN-REVIEW.md`](references/PLAN-REVIEW.md) |
-| Swarm Board Reference | Shared reference | Single source of truth for shared Swarm preflight, partial `[Tasks X-Y]`/resume, `.system_generated/swarm/plan.json` Overview state, verbatim worker briefs, `[blocked]` handling, git recovery, and finalization shared by `/wave-exec` and `/serial-exec`. | [`references/SWARM-BOARD.md`](references/SWARM-BOARD.md) |
+| Swarm Board Reference | Shared reference | Single source of truth for shared Swarm preflight, opt-in worker model resolution, partial `[Tasks X-Y]`/resume, `.system_generated/swarm/plan.json` Overview state, verbatim worker briefs, `[blocked]` handling, git recovery, and finalization shared by `/wave-exec` and `/serial-exec`. | [`references/SWARM-BOARD.md`](references/SWARM-BOARD.md) |
 
 Additional plugin files: [`plugin.json`](plugin.json) (manifest) and [`assets/logo.svg`](assets/logo.svg) (128×128 icon).
+
+## Optional Model Routing
+
+All Swarm workers, Goldfish reviewers, and `research` subagents inherit the active conversation model by default. To keep planning, coordination, and repairs on a stronger model while running implementation tasks or recon on a faster model, name the target model in your prompt or in your personal `~/.gemini/GEMINI.md`:
+
+- **Swarm task workers (`/wave-exec`, `/serial-exec`):** Ask for a specific model or a faster worker model (for example, `/wave-exec using Gemini Helium (High) for workers`). During preflight, the coordinator calls `swarm{action:"models"}` to resolve an exact available model name from your catalog and passes it to all waves, queued tasks, sharded pools, and replacement workers. Repair workers (`integrator-N`) stay on the coordinator's model unless you pin them too. If a worker hits quota and hot-swaps to another model, remaining task spawns adopt the replacement model.
+- **Recon and Goldfish reviewers (`invoke_subagent`):** Keep Goldfish reviewers on `inherit` by default so audits match the parent model's reasoning strength. When you explicitly ask for tiered or named subagent models, `writing-plans` passes `Model: "flash"` (or your requested model) to `research`, and Goldfish dispatches accept portable tiers (`pro`, `flash`) or specific Gemini selector models on personal Google Accounts in the Antigravity desktop app (`v2.43+`, Gemini parent).
 
 ## Installation
 

@@ -19,7 +19,7 @@ Write bite-sized, **Zero-Decision** implementation plans for Swarm workers: conc
 
 ## 2. Pre-Draft Recon & Spec Bridge
 
-Before drafting a single task, verify live codebase reality (delegate to `research` via `invoke_subagent(TypeName="research")` when inspecting `> 2` files):
+Before drafting a single task, verify live codebase reality (delegate to `research` via `invoke_subagent(TypeName="research")` when inspecting `> 2` files; omit `Model` by default, or pass `Model: "flash"` / the user's requested model when the user asks for fast or tiered subagents):
 
 1. **Repo authority & manifests:** Read `AGENTS.md`, `.agents/rules/*.md`, stack-matched `.agents/skills/` (+ 1-hop domain references—never loading unrelated stacks), and relevant manifests/scripts (`package.json`, `build.gradle*`, `nx.json`, `tsconfig*`, `pyproject.toml`) to verify pinned versions, module boundaries, and real test/lint/build commands.
 2. **Live targets & sibling archetype:** Read every target `Modify:`/`Delete:` file, verify `Create:` paths do not already exist, and inspect **1–2 sibling features/components of the same archetype** so tasks reuse existing primitives and conventions rather than reinventing or copying legacy drift.
