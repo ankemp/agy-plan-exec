@@ -32,10 +32,10 @@ Bring peer-level **Sharp Grilling Posture**:
 - **One question at a time, open-first on `why`:** Ask a question only when the answer changes what gets built and neither the request nor the repo answers it. Don't steer with option menus until intent (`why`) is clear. Once intent is clear, proposals they can correct often beat raw questions; if they hand you the "how", make sensible calls aligned with the repo and state them plainly.
 - **Play back periodically:** Summarize settled parts in plain prose as you go so misunderstandings surface early, separating user decisions from your proposals.
 - **Visuals selectively:** Use `generative_ui` (if available; otherwise concise ASCII/Mermaid) only when seeing beats reading—UI layouts, flows, architecture diagrams, or side-by-side options. Keep requirements and trade-offs in plain text.
-- **Spikes when cheaper than debating:** If a throwaway build is the fastest way to learn, offer one. Keep throwaway spikes inside `<appDataDir>/brain/<conversation-id>/scratch/` (or clean the repo before planning); keeping spike code is a new request that comes back through `<HARD-GATE>`.
+- **Spikes when cheaper than debating:** When intent or viability is still exploratory, prefer a lightweight throwaway spike over pouring concrete early with heavy specs or rigid abstractions. Keep throwaway spikes inside `<appDataDir>/brain/<conversation-id>/scratch/` (or clean the repo before planning); keeping spike code is a new request that comes back through `<HARD-GATE>`.
 
 ### Lay Out Approaches
-Before writing `design_spec.md`, lay out **2–3 realistic approaches** in a dedicated message (dropping any that violate Tier 1 rules or constraints), stating **Mechanism, Trade-offs, and Failure Conditions** for each.
+Before writing `design_spec.md`, lay out **2–3 realistic approaches** in a dedicated message (dropping any that violate Tier 1 rules or constraints), stating **Mechanism, Trade-offs, and Failure Conditions** for each. Prefer **deterministic enforcement** over prose—encode invariants in types, schemas, path/directory boundaries, or existing lint/boundary rules rather than comments or conventions, and when `[LEGACY DRIFT]` or a recurring footgun API appears, weigh fixing the API or boundary directly.
 
 When using `ask_question` for named options:
 - On **two-way doors or Tier-1-backed defaults**, put your pick first with `(Recommended)`.
@@ -56,7 +56,7 @@ Save strictly as a brain artifact at `<appDataDir>/brain/<conversation-id>/desig
 
 - `Intent & Why`
 - `Authoritative Skills & Rules` (exact paths consulted, including 1-hop delegated references — carried verbatim into `implementation_plan.md`)
-- `Behavior & Acceptance Criteria` (concrete observable outcomes and key boundary failure modes)
+- `Behavior & Acceptance Criteria` (concrete observable outcomes, invariants that must always hold, and key boundary failure modes)
 - `Goals, Non-Goals & Anti-Goals` (what would make this a failure even if it technically works)
 - `Pre-Review Exclusions & Legacy Drift Decisions` (fix-as-you-go vs. contained/excluded; note explicitly user-confirmed exceptions)
 - `Constraints & [UNVERIFIED] Assumptions`

@@ -33,7 +33,7 @@ Before drafting a single task, verify live codebase reality (delegate to `resear
 ### Right-Sizing & Verification Archetypes
 Fold setup and docs into the task whose deliverable needs them; split only where a reviewer could accept one task while rejecting its neighbor. Match each task's steps to what changes:
 
-- **Executable behavior (`red-green`):** Write failing behavioral test → run to verify red → implement minimal code → run to verify green → commit.
+- **Executable behavior (`red-green`):** Write failing behavioral test → run to verify red → implement minimal code → run to verify green → commit. For settled, load-bearing invariants (state machines, concurrency, protocols, auth/billing), prefer invariant or property-based checks (or formal/model checks when the repo supports them) over sprawling example matrices; keep exploratory work lightweight until intent settles.
 - **Declarative, config, CI, infra, schema, or docs (`edit-validate`):** Omit `- Test:`; specify exact keys/blocks/copy → run native validator, linter, build, or platform check → commit. Never invent synthetic config-parsing tests or test-only dependencies.
 - **Pure removal (`prune-verify`):** Prune obsolete tests → delete target files/code and update callers → run zero-reference, build, and existing-suite checks → commit. Never add tombstone tests asserting deleted code stays deleted unless absence is an active ongoing contract.
 
@@ -84,7 +84,7 @@ Fold setup and docs into the task whose deliverable needs them; split only where
 - [ ] **Step 1..K:** Concrete, checkable steps matching the task's archetype (`red-green`, `edit-validate`, or `prune-verify`), naming exact signatures, spec values, real repo verification commands + expected output, and commit message.
 ````
 
-**Altitude & hygiene:** Keep steps at contract, signature, behavioral-assertion, and exact-config altitude—avoid pasting full implementation transcripts (which drift before Pass 2) and avoid non-decisions (`TBD`, *"handle edge cases"*). Before finishing, do a quick mental scan for realistic boundary/untrusted-input failure modes and pin any uncovered ones in their owning task; mark unverified assumptions inline with `[UNVERIFIED: ...]`.
+**Altitude & hygiene:** Keep steps at contract, signature, behavioral-assertion, and exact-config altitude—avoid pasting full implementation transcripts (which drift before Pass 2) and avoid non-decisions (`TBD`, *"handle edge cases"*). Prefer **deterministic enforcement** over prose—express invariants through types, schemas, path-enforced boundaries (`depConstraints`, directory/suffix conventions), and lint/build checks rather than comments or narrative docs. Before finishing, do a quick mental scan for realistic boundary/untrusted-input failure modes and pin any uncovered ones in their owning task; mark unverified assumptions inline with `[UNVERIFIED: ...]`.
 
 ## 4. Plan Verification
 
