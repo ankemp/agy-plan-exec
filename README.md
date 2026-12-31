@@ -21,7 +21,7 @@ Rather than registering duplicate `/grill-me` or `/plan` slash commands, `agy-pl
 | Plan Review Reference | Shared reference | Single source of truth for Structural Risk Adaptive Gate, Dual Goldfish dispatch (`plan-readiness-goldfish` + `codebase-reality-goldfish`), design-first triage, disk-verified patching, receipt-backed `CONTEST`, and convergence re-audits shared by `writing-plans` and `/plan-review`. | [`references/PLAN-REVIEW.md`](references/PLAN-REVIEW.md) |
 | Swarm Board Reference | Shared reference | Single source of truth for shared Swarm preflight, opt-in worker model resolution, partial `[Tasks X-Y]`/resume, `.system_generated/swarm/plan.json` Overview state, verbatim worker briefs, `[blocked]` handling, git recovery, and finalization shared by `/wave-exec` and `/serial-exec`. | [`references/SWARM-BOARD.md`](references/SWARM-BOARD.md) |
 
-Additional plugin files: [`plugin.json`](plugin.json) (manifest) and [`assets/logo.svg`](assets/logo.svg) (128×128 icon).
+Additional plugin files: [`plugin.json`](plugin.json) (manifest) and [`assets/logo.svg`](assets/logo.svg) (256×256 icon).
 
 ## Optional Model Routing
 
