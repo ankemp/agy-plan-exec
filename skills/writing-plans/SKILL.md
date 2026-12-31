@@ -5,7 +5,7 @@ description: Write verified implementation_plan.md plans from design_spec.md or 
 
 # Writing Plans
 
-Write bite-sized, **Zero-Decision** implementation plans for Swarm workers: concrete files, exact interfaces/contracts, spec values, and right-sized verification—without pasting full implementation transcripts that rot before execution. Save strictly to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (or `<slug>-implementation_plan.md` per subsystem), keeping workspace git clean.
+Write bite-sized, **Zero-Decision** implementation plans for Swarm workers. Save strictly to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (or `<slug>-implementation_plan.md` per subsystem), keeping workspace git clean.
 
 ## 1. Entry Triage
 
@@ -84,7 +84,11 @@ Fold setup and docs into the task whose deliverable needs them; split only where
 - [ ] **Step 1..K:** Concrete, checkable steps matching the task's archetype (`red-green`, `edit-validate`, or `prune-verify`), naming exact signatures, spec values, real repo verification commands + expected output, and commit message.
 ````
 
-**Altitude & hygiene:** Frame **Zero-Decision** as **Pinned Contract vs. Worker Degrees of Freedom**: pin files, exported interfaces/contracts, spec values, invariants, behavioral assertions, exact config, and verification commands (with zero non-decisions such as `TBD` or *"handle edge cases"*); leave internal helper structure and local implementation mechanics to worker discretion within Tier 1 rules, keeping full implementation transcripts (which drift before execution) out of the plan. Prefer **deterministic enforcement** over prose—express invariants through types, schemas, path-enforced boundaries (`depConstraints`, directory/suffix conventions), and lint/build checks rather than comments or narrative docs. Apply a **skeptical proof criterion** before finalizing each task: verify its checks produce falsifiable observable evidence proving the behavior works—and would fail if the behavior broke—rather than passing by accident (e.g., mocked-out assertions or builds that skip the changed target). Before finishing, scan for realistic boundary/untrusted-input failure modes and pin any uncovered ones in their owning task; mark unverified assumptions inline with `[UNVERIFIED: ...]`.
+**Altitude & hygiene:**
+- **Zero-Decision (Pinned vs. Worker Discretion):** Pin files, exported interfaces/contracts, spec values, invariants, behavioral assertions, exact config, and verification commands (zero non-decisions such as `TBD` or *"handle edge cases"*); leave internal helper structure and local mechanics to worker discretion within Tier 1 rules, keeping full implementation transcripts (which drift before execution) out of the plan.
+- **Deterministic enforcement:** Express invariants through types, schemas, path-enforced boundaries (`depConstraints`, directory/suffix conventions), and lint/build checks rather than prose comments or narrative docs.
+- **Skeptical proof:** Verify each task's checks produce falsifiable observable evidence proving the behavior works—and fail if it breaks—rather than passing by accident (e.g., mocked-out assertions or builds that skip the changed target).
+- **Boundary scan:** Before finishing, scan for realistic boundary/untrusted-input failure modes and pin any uncovered ones in their owning task; mark unverified assumptions inline with `[UNVERIFIED: ...]`.
 
 ## 4. Plan Verification
 
