@@ -18,7 +18,9 @@ While `design_spec.md` sits in `**Status:** Draft (strategic review pending)` wi
 
 ## 2. Triage & One-Round Question Budget
 
-Apply **design-first precedence** (when a finding replaces a proposed mechanism with an existing primitive/sibling, drop micro-nits inside it) and **ground every `[Blocker]`/`[Major]` on disk**: verify its cited spec section plus `file:line`, symbol/quote, rule/skill, or manifest reference—checking the spec and live repo directly whenever a finding lacks a citation or cites only line numbers. Sort every finding into three piles:
+First, check `strategic-zoom-out-goldfish`'s `## Comprehension Playback` against conversation intent—even when `## Findings` is `LGTM`. Route any silent spec misreading into **Answered already** (clarify ambiguous wording in `design_spec.md`) or **Theirs** (if the underlying intent is unsettled).
+
+Then triage `## Findings`: apply **design-first precedence** (when a finding replaces a proposed mechanism with an existing primitive/sibling, drop micro-nits inside it) and **ground every `[Blocker]`/`[Major]` on disk**: verify its cited spec section plus `file:line`, symbol/quote, rule/skill, or manifest reference—checking the spec and live repo directly whenever a finding lacks a citation or cites only line numbers. Sort every finding into three piles:
 
 - **Answered already:** Settled by the conversation, repo rules, or verified codebase reality → patch `design_spec.md` inline (`UserFacing: false, RequestFeedback: false`).
 - **Declined:** Non-material or disproven by a concrete `file:line` or Tier-1 receipt → decline with that receipt and disclose any dismissed `[Blocker]`/`[Major]` in the final handoff. **Route any disputed `[Blocker]` citing a Tier-1 rule violation to `Theirs` (or fix the spec).**
@@ -32,4 +34,4 @@ Apply **design-first precedence** (when a finding replaces a proposed mechanism 
 
 Once review (and any single `"Theirs"` round / pivot re-audit) completes, apply final edits and update `**Status:**` via `edit_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary }` (per `rules/AGENTS.md`):
 - `**Status:** Ready` when review completed, or `**Status:** Ready (strategic review incomplete — strategic-zoom-out-goldfish not run)` with the `Reviewer Status` caveat in chat.
-- Disclose any dismissed `[Blocker]`/`[Major]` findings with their 1-line receipt in chat alongside the handoff.
+- Report a 1-line **Comprehension Check:** (`aligned`, `clarified mismatch`, or `not run`) and disclose any dismissed `[Blocker]`/`[Major]` findings with their 1-line receipt in chat alongside the handoff.

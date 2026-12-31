@@ -35,7 +35,9 @@ Keep `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false` (per `rul
 
 ## 3. Triage, Disk-Verified Patching & Convergence
 
-Apply **design-first precedence** (when a finding replaces a planned mechanism with an existing primitive or sibling, drop internal micro-nits inside it) and **ground every `[Blocker]`/`[Major]` on disk**: verify its cited Task/Section plus `file:line`, symbol/quote, rule/skill, or manifest reference—checking the target and live repo file directly whenever a finding lacks a citation or cites only line numbers. Evaluate materiality (`[Blocker]` = concrete contract, path/symbol, Tier-1, scope, or runtime failure; `[Major]` = material reuse, sibling convention, or defensive/test bloat; drop speculative nits) and classify each finding:
+First, check `plan-readiness-goldfish`'s `## Comprehension Playback` against `[SPEC_PATH]` / settled intent—even when `## Findings` is `LGTM`. If the cold-start reader silently misread what the plan builds, what changes, or its scope boundaries, treat the ambiguity as a `[Blocker]` `FIX` (clarify the ambiguous task/header wording in `implementation_plan.md` and trigger a convergence re-audit of `plan-readiness-goldfish`) or `ESCALATE` when the underlying intent is unsettled.
+
+Then triage `## Findings`: apply **design-first precedence** (when a finding replaces a planned mechanism with an existing primitive or sibling, drop internal micro-nits inside it) and **ground every `[Blocker]`/`[Major]` on disk**: verify its cited Task/Section plus `file:line`, symbol/quote, rule/skill, or manifest reference—checking the target and live repo file directly whenever a finding lacks a citation or cites only line numbers. Evaluate materiality (`[Blocker]` = concrete contract, path/symbol, Tier-1, scope, or runtime failure; `[Major]` = material reuse, sibling convention, or defensive/test bloat; drop speculative nits) and classify each finding:
 
 - **`FIX`:** Verified material defect, contradiction, scope creep, or bloat → **re-read touched repo files on disk before patching** so fixes don't introduce fresh symbol/line/import contradictions. Patch `implementation_plan.md` with `ArtifactMetadata: { UserFacing: false, RequestFeedback: false }`, keeping edits concise and proportional.
 - **`CONTEST` (`[Major]` only):** Disproven or non-material → cite a concrete `file:line` or Tier-1 receipt disproving it. **`[Blocker]` findings require `FIX` or `ESCALATE`.**
@@ -48,6 +50,7 @@ Apply **design-first precedence** (when a finding replaces a planned mechanism w
 ### Chat Report & Ready Handoff
 Only after all dispatched lenses (and triggered re-audits) complete with zero unsettled `ESCALATE` items, update `**Status:** Ready (Goldfish verified)` (noting any `not run` caveat) with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary }` and report concisely in chat:
 - **Reviewer Status:** `completed` or `not run` per lens.
+- **Comprehension Check:** `aligned`, `patched mismatch`, or `not run`.
 - **Triage Summary:** grouped `FIX` / `ESCALATE` / `CONTEST` (with receipts) or `LGTM`.
 
 ## 4. `[UNVERIFIED]` & User-Confirmed Exceptions
