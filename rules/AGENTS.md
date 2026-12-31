@@ -7,7 +7,7 @@ Before/during `/grill-me` (or open-ended design) and `/plan`:
 
 # Plan Artifact Protocol
 
-Save `agy-plan-exec` specs and plans strictly as brain artifacts at `<appDataDir>/brain/<conversation-id>/design_spec.md` and `implementation_plan.md` (using `<slug>-` prefixes when splitting multiple subsystems in one conversation, unless the user explicitly asks for a repo path), keeping the workspace git tree clean.
+Save Planwave specs and plans strictly as brain artifacts at `<appDataDir>/brain/<conversation-id>/design_spec.md` and `implementation_plan.md` (using `<slug>-` prefixes when splitting multiple subsystems in one conversation, unless the user explicitly asks for a repo path), keeping the workspace git tree clean.
 
 - Keep `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false` while drafting, patching, or awaiting Goldfish reviews/re-audits.
 - Use `UserFacing: true, RequestFeedback: false` on unsettled `Awaiting decisions` halts.

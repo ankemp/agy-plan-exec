@@ -1,10 +1,10 @@
 {
-  "name": "agy-plan-exec",
-  "displayName": "AGY Plan & Exec",
+  "name": "planwave",
+  "displayName": "Planwave",
   "version": "2.2.2",
   "description": "End-to-end Antigravity design, planning, and Swarm execution workflow: brainstorming specs, verification-driven plans with isolated Goldfish agents, parallel wave/serial execution, and brain-artifact rules.",
   "author": "ankemp",
-  "repository": "https://github.com/ankemp/agy-plan-exec",
+  "repository": "https://github.com/ankemp/planwave",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Brainstorm a design spec for a new feature before planning",

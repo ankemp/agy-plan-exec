@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planwave: Fresh-context plan audits and parallel Swarm execution for Antigravity</title>
+  <meta name="description" content="Planwave is an Antigravity plugin that checks specs and plans with fresh-context reviewers, then runs approved tasks in parallel Swarm worktrees.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070d1b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('planwave-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Planwave home">
+        <img class="brand-mark" src="./logo.svg" width="30" height="30" alt="" aria-hidden="true">
+        <span class="brand-name">Planwave</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#example">Example</a>
+        <a class="nav-link nav-hide-sm" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#install">Install</a>
+        <a class="nav-link nav-github" href="https://github.com/ankemp/planwave" target="_blank" rel="noopener noreferrer" aria-label="View Planwave on GitHub">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span class="nav-github-label">GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" id="top">
+      <div class="hero-copy">
+        <h1>Verify every plan cold, then ship in parallel</h1>
+        <p class="hero-sub">Planwave is an Antigravity plugin that checks your specs and plans with fresh-context reviewers, then runs approved tasks in parallel Swarm worktrees.</p>
+        <a class="cta-btn" href="#install">Install for Antigravity</a>
+      </div>
+
+      <div class="workbench" data-tabs="pipeline">
+        <div class="stage-track" role="tablist" aria-label="Planwave pipeline stages">
+          <button class="stage-tab" role="tab" id="stage-tab-1" aria-controls="stage-panel-1" aria-selected="true" tabindex="0" data-tone="plan">
+            <svg class="stage-icon icon-plan" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="3" />
+              <line x1="8" y1="8" x2="16" y2="8" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+              <line x1="8" y1="16" x2="12" y2="16" />
+            </svg>
+            <span class="stage-tab-label">Grill and spec</span>
+          </button>
+
+          <button class="stage-tab" role="tab" id="stage-tab-2" aria-controls="stage-panel-2" aria-selected="false" tabindex="-1" data-tone="goldfish">
+            <svg class="stage-icon icon-goldfish" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+              <path d="M8.5 11h5" />
+            </svg>
+            <span class="stage-tab-label">Strategic audit</span>
+          </button>
+
+          <button class="stage-tab" role="tab" id="stage-tab-3" aria-controls="stage-panel-3" aria-selected="false" tabindex="-1" data-tone="plan">
+            <svg class="stage-icon icon-plan" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" />
+              <rect x="9" y="3" width="6" height="4" rx="1" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+            <span class="stage-tab-label">Zero-decision plan</span>
+          </button>
+
+          <button class="stage-tab" role="tab" id="stage-tab-4" aria-controls="stage-panel-4" aria-selected="false" tabindex="-1" data-tone="goldfish">
+            <svg class="stage-icon icon-goldfish" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3 4 7v5c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V7l-8-4Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span class="stage-tab-label">Dual Goldfish gate</span>
+          </button>
+
+          <button class="stage-tab" role="tab" id="stage-tab-5" aria-controls="stage-panel-5" aria-selected="false" tabindex="-1" data-tone="wave">
+            <svg class="stage-icon icon-wave" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="5" cy="12" r="2.2" />
+              <circle cx="19" cy="6" r="2.2" />
+              <circle cx="19" cy="12" r="2.2" />
+              <circle cx="19" cy="18" r="2.2" />
+              <path d="M7.2 12H16.8" />
+              <path d="M7.2 11C11 11 11.5 6 16.8 6" />
+              <path d="M7.2 13C11 13 11.5 18 16.8 18" />
+            </svg>
+            <span class="stage-tab-label">Swarm wave execution</span>
+          </button>
+        </div>
+
+        <div class="stage-body">
+          <div class="stage-panel" role="tabpanel" id="stage-panel-1" aria-labelledby="stage-tab-1">
+            <div class="stage-narrative">
+              <h3>Question assumptions before writing code</h3>
+              <p>Run Antigravity's built-in <code>/grill-me</code>. Planwave checks your repo rules, skills, and nearby sibling features first, asks one question at a time, and lays out trade-offs on hard-to-reverse choices before writing <code>design_spec.md</code>.</p>
+              <p class="stage-meta"><code>/grill-me</code> &rarr; <code>&lt;appDataDir&gt;/brain/&lt;id&gt;/design_spec.md</code></p>
+            </div>
+            <div class="stage-diagram" aria-label="Grill and spec flow diagram">
+              <pre class="mono-flow"><code><span class="t-plan">1. Pre-flight</span>   AGENTS.md &gt; .agents/rules/ &gt; nearby code
+<span class="t-plan">2. Recon</span>        1-2 sibling features cited by file:symbol
+                flags [UNVERIFIED] and [LEGACY DRIFT]
+<span class="t-plan">3. Interview</span>    Critique first; counter-arguments on forks
+                One-way doors: "Lean A; flip to B if Y"
+<span class="t-plan">4. Artifact</span>     design_spec.md (repo git tree untouched)
+<span class="t-muted">5. Hard gate</span>    No code or planning until Proceed clicked</code></pre>
+            </div>
+          </div>
+
+          <div class="stage-panel" role="tabpanel" id="stage-panel-2" aria-labelledby="stage-tab-2" hidden>
+            <div class="stage-narrative">
+              <h3>Catch wrong abstractions before planning starts</h3>
+              <p>On multi-part projects, a fresh <code>strategic-zoom-out-goldfish</code> subagent reads your spec without chat history. It checks the repository on its own for existing code you can reuse, rule conflicts, and unverified assumptions.</p>
+              <p class="stage-meta"><code>agents/strategic-zoom-out-goldfish.md</code> &rarr; sandboxed read/shell</p>
+            </div>
+            <div class="stage-diagram" aria-label="Strategic audit flow diagram">
+              <pre class="mono-flow"><code><span class="t-gold">Input</span>           design_spec.md (zero chat history)
+<span class="t-gold">Reuse ladder</span>    framework &rarr; dependency &rarr; lib &rarr; sibling
+                &rarr; upstream caller &rarr; YAGNI deletion test
+<span class="t-gold">Enforcement</span>     types, schemas, and lint rules over prose
+<span class="t-gold">Triage</span>          Answered &rarr; patch inline
+                Declined &rarr; concrete file:line receipt
+                Theirs   &rarr; max 1 round of ranked questions</code></pre>
+            </div>
+          </div>
+
+          <div class="stage-panel" role="tabpanel" id="stage-panel-3" aria-labelledby="stage-tab-3" hidden>
+            <div class="stage-narrative">
+              <h3>Turn approved specs into concrete tasks</h3>
+              <p>Run <code>/plan</code> to break the spec into small tasks with exact file paths, interface inputs and outputs, and matching checks (behavioral tests, native linters, or removal checks) so workers never have to guess.</p>
+              <p class="stage-meta"><code>/plan</code> &rarr; <code>&lt;appDataDir&gt;/brain/&lt;id&gt;/implementation_plan.md</code></p>
+            </div>
+            <div class="stage-diagram" aria-label="Zero-decision plan flow diagram">
+              <pre class="mono-flow"><code><span class="t-plan">Entry triage</span>    ask_question if /plan starts without spec
+<span class="t-plan">Task contract</span>   Files: Create / Modify / Delete / Test
+                Interfaces: Consumes / Produces
+<span class="t-plan">Archetypes</span>      red-green     behavioral and invariant tests
+                edit-validate native lint, schema, or build
+                prune-verify  delete code; no tombstone tests
+<span class="t-muted">Risk gate</span>       Runs Dual Goldfish on 4 risk triggers</code></pre>
+            </div>
+          </div>
+
+          <div class="stage-panel" role="tabpanel" id="stage-panel-4" aria-labelledby="stage-tab-4" hidden>
+            <div class="stage-narrative">
+              <h3>Check plan clarity and repo reality side by side</h3>
+              <p>Larger or riskier plans run two fresh-context reviewers in parallel, or you can trigger them anytime with <code>/plan-review</code>. One checks whether a worker can follow the plan without chat history, and the other checks paths and rules against the live repo.</p>
+              <p class="stage-meta"><code>/plan-review</code> &rarr; parallel auditors, up to 2 re-audits</p>
+            </div>
+            <div class="stage-diagram" aria-label="Dual Goldfish gate diagram">
+              <pre class="mono-flow"><code><span class="t-gold">Readiness lens</span>  doc-only, shell off (no repo access)
+                simulates a cold-start single-task worker
+<span class="t-gold">Reality lens</span>    live repo sandbox, checks rules/manifests
+                catches Create: collisions and drift
+<span class="t-gold">Patch cycle</span>     FIX re-reads disk before editing plan
+                CONTEST needs file:line receipt (Major)
+<span class="t-wave">Handoff</span>         Status: Ready &rarr; Proceed button unlocked</code></pre>
+            </div>
+          </div>
+
+          <div class="stage-panel" role="tabpanel" id="stage-panel-5" aria-labelledby="stage-tab-5" hidden>
+            <div class="stage-narrative">
+              <h3>Run independent tasks in parallel worktrees</h3>
+              <p>Run <code>/wave-exec</code> for parallel dependency waves or <code>/serial-exec</code> to work through tasks one by one. Concurrent workers edit in isolated <code>share</code> worktrees and cherry-pick verified commits onto your branch before cleanup.</p>
+              <p class="stage-meta"><code>/wave-exec</code> | <code>/serial-exec</code> &rarr; native Swarm + <code>plan.json</code></p>
+            </div>
+            <div class="stage-diagram" aria-label="Swarm wave execution flow diagram">
+              <pre class="mono-flow"><code><span class="t-wave">Wave 1</span>          task-a, task-b (share, disjoint Files)
+                forbids shortcuts &amp; extra .md files
+<span class="t-wave">Land gate</span>       cherry-pick SHAs before kill
+                conflict &rarr; integrator-N repair
+<span class="t-wave">Provenance</span>      gate: base=&lt;sha&gt; wave=w1 landed: ...
+<span class="t-wave">Finish</span>          full verify &rarr; per-task commits</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap isolation" id="workflow">
+      <div class="split-grid">
+        <div class="split-copy">
+          <h2>Fresh eyes before any code runs</h2>
+          <p>An assistant that just drafted a plan still has the whole conversation in context. Missing details look obvious to it, and nearby legacy code can quietly override your repository rules.</p>
+          <p>Planwave separates drafting from review at the file boundary. Specs and plans live in Antigravity brain artifacts so your repository stays clean, while three isolated Goldfish auditors read only the written file without chat history.</p>
+          <a class="text-link" href="#example">See an audited plan and spec</a>
+        </div>
+
+        <ol class="handoff" aria-label="Artifact isolation flow">
+          <li class="handoff-step">
+            <span class="handoff-marker" aria-hidden="true">
+              <svg class="icon-plan" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="3" />
+                <line x1="8" y1="8" x2="16" y2="8" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+                <line x1="8" y1="16" x2="12" y2="16" />
+              </svg>
+            </span>
+            <div class="handoff-content">
+              <h3>Drafting session</h3>
+              <p>Reads your repo's <code>AGENTS.md</code>, <code>.agents/rules/</code>, and matching skills before nearby code, flagging conflicting legacy patterns as <code>[LEGACY DRIFT]</code> instead of copying them.</p>
+            </div>
+          </li>
+
+          <li class="handoff-step">
+            <span class="handoff-marker" aria-hidden="true"><span class="handoff-dot"></span></span>
+            <div class="handoff-content">
+              <h3>Written artifact boundary</h3>
+              <p>Only <code>design_spec.md</code> or <code>implementation_plan.md</code> goes to the reviewers. Antigravity's Proceed button stays hidden while drafts, fixes, or re-audits are still running.</p>
+            </div>
+          </li>
+
+          <li class="handoff-step">
+            <span class="handoff-marker" aria-hidden="true">
+              <svg class="icon-goldfish" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 4 7v5c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V7l-8-4Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <div class="handoff-content">
+              <h3>Three isolated Goldfish auditors</h3>
+              <p>Strategic Zoom-Out, Plan Readiness (doc-only, shell disabled), and Codebase Reality (live sandbox) start with zero chat history and no inherited MCP tools or customizations.</p>
+            </div>
+          </li>
+
+          <li class="handoff-step">
+            <span class="handoff-marker" aria-hidden="true">
+              <svg class="icon-wave" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="12" r="2.2" />
+                <circle cx="19" cy="6" r="2.2" />
+                <circle cx="19" cy="12" r="2.2" />
+                <circle cx="19" cy="18" r="2.2" />
+                <path d="M7.2 12H16.8" />
+                <path d="M7.2 11C11 11 11.5 6 16.8 6" />
+                <path d="M7.2 13C11 13 11.5 18 16.8 18" />
+              </svg>
+            </span>
+            <div class="handoff-content">
+              <h3>Disjoint Swarm wave workers</h3>
+              <p>Single-task workers run approved tasks in isolated <code>share</code> worktrees, make one commit per task, and cherry-pick verified commits onto your branch before worktrees are removed.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap example" id="example">
+      <div class="section-head">
+        <h2>What a cold-start audit catches</h2>
+        <p>These sample drafts show the gaps Planwave's Goldfish reviewers flag before any Swarm worker starts. Hover or focus an underlined passage to highlight its matching finding.</p>
+      </div>
+
+      <div class="example-widget" data-tabs="example">
+        <div class="segmented-tabs" role="tablist" aria-label="Audit example artifact">
+          <button class="seg-tab" role="tab" id="ex-tab-plan" aria-controls="ex-panel-plan" aria-selected="true" tabindex="0">Implementation plan</button>
+          <button class="seg-tab" role="tab" id="ex-tab-spec" aria-controls="ex-panel-spec" aria-selected="false" tabindex="-1">Design spec</button>
+        </div>
+
+        <div class="sheet" role="tabpanel" id="ex-panel-plan" aria-labelledby="ex-tab-plan">
+          <div class="sheet-doc">
+            <h3 class="sheet-title">Task 2: Rate limit middleware and audit config</h3>
+            <p class="sheet-prose">
+              Wave 1 adds request throttling to the API gateway. Create <code>src/auth/tokenCache.ts</code>, modify <code>src/server.ts</code> (also modified by Task 3), and update <code>config/limits.yaml</code>.
+              <span class="gap" data-finding="1" tabindex="0" aria-describedby="plan-finding-1">Implement token bucket logic, handle edge cases, and add a unit test that parses <code>config/limits.yaml</code> with a regex.<sup class="gap-num">1</sup></span>
+              <span class="gap" data-finding="2" tabindex="0" aria-describedby="plan-finding-2">Wire the new <code>src/auth/tokenCache.ts</code> helper directly into <code>src/server.ts</code> inside Wave 1.<sup class="gap-num">2</sup></span>
+              After deleting <code>src/middleware/legacyLimiter.ts</code>,
+              <span class="gap" data-finding="3" tabindex="0" aria-describedby="plan-finding-3">add a test asserting the removed file no longer exists on disk.<sup class="gap-num">3</sup></span>
+            </p>
+          </div>
+
+          <div class="findings" aria-label="Dual Goldfish findings for implementation plan">
+            <div class="finding" id="plan-finding-1" data-finding="1" tabindex="0">
+              <p class="finding-lens">Plan Readiness Goldfish</p>
+              <h4>Missing behavior and synthetic config test</h4>
+              <p>"Handle edge cases" forces a single-task worker to guess what to build. Validate <code>config/limits.yaml</code> with the native YAML schema check (<code>edit-validate</code>) instead of writing a regex unit test.</p>
+            </div>
+
+            <div class="finding" id="plan-finding-2" data-finding="2" tabindex="0">
+              <p class="finding-lens">Codebase Reality Goldfish</p>
+              <h4>File collision and wave overlap</h4>
+              <p><code>src/auth/tokenCache.ts</code> already exists on disk, and both Task 2 and Task 3 edit <code>src/server.ts</code> in Wave 1. Reuse the existing cache file and move Task 3 to Wave 2 so concurrent worktrees stay disjoint.</p>
+            </div>
+
+            <div class="finding" id="plan-finding-3" data-finding="3" tabindex="0">
+              <p class="finding-lens">Plan Readiness Goldfish</p>
+              <h4>Test that only checks a deletion</h4>
+              <p>Testing that a deleted file stays missing adds maintenance noise unless absence is an active requirement. Switch the removal to <code>prune-verify</code>: drop obsolete tests, delete the file, and verify zero references plus a clean build.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" role="tabpanel" id="ex-panel-spec" aria-labelledby="ex-tab-spec" hidden>
+          <div class="sheet-doc">
+            <h3 class="sheet-title">Workspace export pipeline</h3>
+            <p class="sheet-prose">
+              Users can export full workspace archives as downloadable bundles.
+              <span class="gap" data-finding="1" tabindex="0" aria-describedby="spec-finding-1">We will build a custom in-memory retry queue and worker pool under <code>src/export/queue.ts</code>.<sup class="gap-num">1</sup></span>
+              To fetch account records quickly,
+              <span class="gap" data-finding="2" tabindex="0" aria-describedby="spec-finding-2">the exporter will copy the direct repository import pattern used by <code>src/billing/legacyReport.ts</code>.<sup class="gap-num">2</sup></span>
+              Finally,
+              <span class="gap" data-finding="3" tabindex="0" aria-describedby="spec-finding-3">we will add a comment warning engineers not to pass another tenant ID into the archive builder.<sup class="gap-num">3</sup></span>
+            </p>
+          </div>
+
+          <div class="findings" aria-label="Strategic Zoom-Out Goldfish findings for design spec">
+            <div class="finding" id="spec-finding-1" data-finding="1" tabindex="0">
+              <p class="finding-lens">Strategic Zoom-Out Goldfish</p>
+              <h4>Already solved in this repo</h4>
+              <p>The repository already includes a background job runner used by sibling export jobs. Reuse that primitive instead of building a custom retry queue.</p>
+            </div>
+
+            <div class="finding" id="spec-finding-2" data-finding="2" tabindex="0">
+              <p class="finding-lens">Strategic Zoom-Out Goldfish</p>
+              <h4>Legacy code breaks a repo rule</h4>
+              <p><code>.agents/rules/</code> forbids direct cross-domain imports, so <code>legacyReport.ts</code> is <code>[LEGACY DRIFT]</code>. Call the public service interface instead of copying the old import.</p>
+            </div>
+
+            <div class="finding" id="spec-finding-3" data-finding="3" tabindex="0">
+              <p class="finding-lens">Strategic Zoom-Out Goldfish</p>
+              <h4>Comment used where a type check belongs</h4>
+              <p>Warning comments are easy for future agent sessions to miss. Enforce tenant isolation with a branded request context type and a query boundary check.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap architecture" id="architecture">
+      <div class="split-grid">
+        <div class="split-copy">
+          <h2>How the plugin fits into Antigravity</h2>
+          <p>Planwave ships as Markdown skills, three isolated agent definitions, shared reference guides, and one always-on rule file. It needs no build step, no MCP server, and no external runtime dependencies.</p>
+          <p>Instead of duplicating built-in commands, it extends Antigravity's <code>/grill-me</code> and <code>/plan</code> workflows and adds three explicit commands: <code>/plan-review</code>, <code>/wave-exec</code>, and <code>/serial-exec</code>.</p>
+          <a class="text-link" href="https://github.com/ankemp/planwave" target="_blank" rel="noopener noreferrer">Browse the source on GitHub</a>
+        </div>
+
+        <div class="accordion">
+          <details class="acc-item" open>
+            <summary>
+              <span class="acc-title"><code>/grill-me</code> and <code>brainstorming</code></span>
+              <span class="acc-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="acc-body">
+              <p>Checks repo rules and sibling features before asking questions. Critiques weak spots first, uses throwaway scratch spikes when testing an idea is faster than debating it, and presents hard-to-reverse choices neutrally with a clear reason to pick each option before running Strategic Goldfish.</p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>
+              <span class="acc-title"><code>/plan</code> and <code>writing-plans</code></span>
+              <span class="acc-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="acc-body">
+              <p>Asks upfront whether to write a design spec first when <code>/plan</code> starts with an open-ended request. Delegates multi-file exploration to a <code>research</code> subagent, writes small tasks with explicit file and interface contracts, picks the right check type (<code>red-green</code>, <code>edit-validate</code>, or <code>prune-verify</code>), and triggers Dual Goldfish when structural risk signals match.</p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>
+              <span class="acc-title"><code>/plan-review</code></span>
+              <span class="acc-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="acc-body">
+              <p>Runs both implementation reviewers (<code>plan-readiness-goldfish</code> and <code>codebase-reality-goldfish</code>) on any plan whenever you ask. Every fix re-reads the affected files on disk first, contested Major findings require <code>file:line</code> evidence, failed reviewers report as not run instead of passing, and re-audits cap at two rounds.</p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>
+              <span class="acc-title"><code>/wave-exec</code> and <code>/serial-exec</code></span>
+              <span class="acc-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="acc-body">
+              <p>Runs approved tasks through Antigravity Swarm with live <code>plan.json</code> status tracking. Concurrent tasks in <code>/wave-exec</code> run in isolated <code>share</code> worktrees, cherry-pick commits onto your parent branch before workers are removed, send merge or verification failures to an <code>integrator-N</code> repair worker, and record landed commit SHAs on <code>board.jsonl</code>.</p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>
+              <span class="acc-title">Opt-in model routing</span>
+              <span class="acc-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="acc-body">
+              <p>Workers, Goldfish reviewers, and <code>research</code> subagents inherit your current conversation model by default. If you ask for a faster worker model in your prompt, preflight looks up an exact model from your Swarm catalog, keeps <code>integrator-N</code> repairs on the coordinator model, and switches remaining spawns automatically if a worker hot-swaps models on quota limits.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap install" id="install">
+      <div class="section-head">
+        <h2>Install</h2>
+        <p>Planwave installs with zero external runtime dependencies and works in both the Antigravity app and the <code>agy</code> CLI.</p>
+      </div>
+
+      <div class="install-widget" data-tabs="install">
+        <div class="segmented-tabs" role="tablist" aria-label="Installation method">
+          <button class="seg-tab" role="tab" id="inst-tab-cli" aria-controls="inst-panel-cli" aria-selected="true" tabindex="0">Antigravity CLI</button>
+          <button class="seg-tab" role="tab" id="inst-tab-clone" aria-controls="inst-panel-clone" aria-selected="false" tabindex="-1">Clone and symlink</button>
+          <button class="seg-tab" role="tab" id="inst-tab-verify" aria-controls="inst-panel-verify" aria-selected="false" tabindex="-1">Verify</button>
+          <button class="seg-tab" role="tab" id="inst-tab-migrate" aria-controls="inst-panel-migrate" aria-selected="false" tabindex="-1">Migrate</button>
+        </div>
+
+        <div class="install-panel" role="tabpanel" id="inst-panel-cli" aria-labelledby="inst-tab-cli">
+          <p class="install-note">Install directly into <code>~/.gemini/config/plugins/planwave</code>, then reload Antigravity or start a new session.</p>
+          <div class="copybox">
+            <pre><code>agy plugin install https://github.com/ankemp/planwave</code></pre>
+            <button class="copy-btn" type="button" data-copy="agy plugin install https://github.com/ankemp/planwave" aria-label="Copy Antigravity CLI install command">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <svg class="done-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+          </div>
+          <p class="install-hint">To pull future updates, run <code>git -C ~/.gemini/config/plugins/planwave pull</code>.</p>
+        </div>
+
+        <div class="install-panel" role="tabpanel" id="inst-panel-clone" aria-labelledby="inst-tab-clone" hidden>
+          <p class="install-note">Replace <code>/abs/path/to/planwave</code> with your local absolute path and keep the symlink named <code>planwave</code> to match <code>plugin.json</code>.</p>
+          <div class="copybox">
+            <pre><code>git clone https://github.com/ankemp/planwave.git /abs/path/to/planwave
+mkdir -p ~/.gemini/config/plugins
+ln -s /abs/path/to/planwave ~/.gemini/config/plugins/planwave</code></pre>
+            <button class="copy-btn" type="button" data-copy="git clone https://github.com/ankemp/planwave.git /abs/path/to/planwave
+mkdir -p ~/.gemini/config/plugins
+ln -s /abs/path/to/planwave ~/.gemini/config/plugins/planwave" aria-label="Copy clone and symlink commands">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <svg class="done-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="install-panel" role="tabpanel" id="inst-panel-verify" aria-labelledby="inst-tab-verify" hidden>
+          <p class="install-note">Confirm the manifest, five skills, three isolated Goldfish agents, and workspace rule pass strict validation.</p>
+          <div class="copybox">
+            <pre><code>agy plugin list
+agy plugin validate --strict ~/.gemini/config/plugins/planwave</code></pre>
+            <button class="copy-btn" type="button" data-copy="agy plugin list
+agy plugin validate --strict ~/.gemini/config/plugins/planwave" aria-label="Copy verify commands">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <svg class="done-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="install-panel" role="tabpanel" id="inst-panel-migrate" aria-labelledby="inst-tab-migrate" hidden>
+          <p class="install-note">Upgrading from the old <code>agy-plan-exec</code> install? Remove the previous plugin folder before installing <code>planwave</code> so Antigravity does not load duplicate rules or skills.</p>
+          <div class="copybox">
+            <pre><code>rm -rf ~/.gemini/config/plugins/agy-plan-exec
+agy plugin install https://github.com/ankemp/planwave</code></pre>
+            <button class="copy-btn" type="button" data-copy="rm -rf ~/.gemini/config/plugins/agy-plan-exec
+agy plugin install https://github.com/ankemp/planwave" aria-label="Copy migration commands">
+              <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <svg class="done-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+          </div>
+          <p class="install-hint">Still have loose copies under <code>~/.gemini/config/skills/</code>? Follow the <a href="https://github.com/ankemp/planwave#migrating" target="_blank" rel="noopener noreferrer">migration steps</a> in the README.</p>
+        </div>
+      </div>
+
+      <p class="install-links">Read the full <a href="https://github.com/ankemp/planwave#readme" target="_blank" rel="noopener noreferrer">README</a> or inspect <a href="https://github.com/ankemp/planwave/blob/master/plugin.json" target="_blank" rel="noopener noreferrer">plugin.json</a> on GitHub.</p>
+    </section>
+
+    <section class="wrap origin" aria-label="Origin and acknowledgements">
+      <p>Planwave is built for Antigravity and draws on the fresh-context review model from the <a href="https://egm.dev/" target="_blank" rel="noopener noreferrer">Elephant-Goldfish Model</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="./logo.svg" width="18" height="18" alt="" aria-hidden="true">
+        <span>Planwave (v2.2.2) · Antigravity plugin</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/ankemp/planwave" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/ankemp/planwave#readme" target="_blank" rel="noopener noreferrer">Documentation</a>
+
+        <div class="theme-picker" id="theme-picker">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span id="theme-label">Theme: System</span>
+          </button>
+
+          <div class="theme-menu" id="theme-menu" role="menu" hidden>
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="light" aria-checked="false">Light</button>
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="dark" aria-checked="false">Dark</button>
+            <button class="theme-option" type="button" role="menuitemradio" data-theme-choice="system" aria-checked="true">System</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="live-status" aria-live="polite"></div>
+</body>
+</html>

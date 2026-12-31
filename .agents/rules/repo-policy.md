@@ -2,9 +2,9 @@
 trigger: always_on
 ---
 
-# Working on `agy-plan-exec`
+# Working on `planwave`
 
-Repo-local guidance for maintaining `agy-plan-exec` itself. (The shipped user-workspace plugin rule lives in `rules/AGENTS.md`.)
+Repo-local guidance for maintaining `planwave` itself. (The shipped user-workspace plugin rule lives in `rules/AGENTS.md`.)
 
 ## Verification Policy
 
