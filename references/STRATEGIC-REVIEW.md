@@ -7,7 +7,8 @@ Single source of truth for fresh-context pre-plan strategic verification used by
 While `design_spec.md` sits in `**Status:** Draft (strategic review pending)` with `ArtifactMetadata` at `UserFacing: false, RequestFeedback: false`:
 
 - Resolve concrete absolute `[SPEC_PATH]` (`<appDataDir>/brain/<conversation-id>/design_spec.md` or `<slug>-design_spec.md`).
-- Resolve `[AUTHORITATIVE_PATHS]` from `## Authoritative Skills & Rules` merged with repo `AGENTS.md` and `.agents/rules/*.md` (or `"none listed"`).
+- Resolve `[AUTHORITATIVE_PATHS]` from `## Authoritative Skills & Rules` merged with existing repo `AGENTS.md` and `.agents/rules/*.md` (or `"none listed"`).
+- **Input Preflight:** Verify `[SPEC_PATH]` and every declared path in `[AUTHORITATIVE_PATHS]` are readable on disk before spawning Goldfish. Fix stale paths you authored; halt and report any remaining missing or unreadable path (`UserFacing: true, RequestFeedback: false`).
 - Spawn [`strategic-zoom-out-goldfish`](../agents/strategic-zoom-out-goldfish.md) via `invoke_subagent(TypeName="strategic-zoom-out-goldfish")` passing **only** `[SPEC_PATH]` and `[AUTHORITATIVE_PATHS]` (zero chat history, zero author justification). Wait via reactive wakeup—do not poll.
 - **Model override:** Leave `Model` unset (`inherit`) by default so the strategic audit matches the parent model's reasoning strength. Pass an explicit `Model` (a portable tier such as `pro` or `flash`, or a specific Gemini selector model when supported) only when the user explicitly requests one.
 
@@ -17,11 +18,11 @@ While `design_spec.md` sits in `**Status:** Draft (strategic review pending)` wi
 
 ## 2. Triage & One-Round Question Budget
 
-Apply **design-first precedence** (if a finding replaces a proposed mechanism with an existing primitive/sibling, drop micro-nits inside it) and sort every finding into three piles:
+Apply **design-first precedence** (when a finding replaces a proposed mechanism with an existing primitive/sibling, drop micro-nits inside it) and **ground every `[Blocker]`/`[Major]` on disk**: verify its cited spec section plus `file:line`, symbol/quote, rule/skill, or manifest reference—checking the spec and live repo directly whenever a finding lacks a citation or cites only line numbers. Sort every finding into three piles:
 
 - **Answered already:** Settled by the conversation, repo rules, or verified codebase reality → patch `design_spec.md` inline (`UserFacing: false, RequestFeedback: false`).
-- **Declined:** Non-material or disproven by a concrete `file:line` or Tier-1 receipt → decline with that receipt and disclose any dismissed `[Blocker]`/`[Major]` in the final handoff. **Never unilaterally decline a `[Blocker]` citing a Tier-1 rule violation**—either fix the spec or move it to **Theirs** for explicit user confirmation.
-- **Theirs:** Requires a user decision—material spec gaps, `[LEGACY DRIFT]` fix-vs-contain calls, load-bearing `[UNVERIFIED]` assumptions, or requested Tier-1 exceptions → present once in a single message ranked most important first (**max 1 round of questions**).
+- **Declined:** Non-material or disproven by a concrete `file:line` or Tier-1 receipt → decline with that receipt and disclose any dismissed `[Blocker]`/`[Major]` in the final handoff. **Route any disputed `[Blocker]` citing a Tier-1 rule violation to `Theirs` (or fix the spec).**
+- **Theirs:** Requires a user decision—material spec gaps, `[LEGACY DRIFT]` fix-vs-contain calls, load-bearing `[UNVERIFIED]` assumptions, requested Tier-1 exceptions, or `ungrounded` findings (uncited/unconfirmable after disk check) → present once in a single message ranked most important first (**max 1 round of questions**).
 
 ### Post-Triage Updates & Pivot Re-Audit
 - Record user-confirmed exclusions or accepted risks inline only **after** the user explicitly confirms them in chat.

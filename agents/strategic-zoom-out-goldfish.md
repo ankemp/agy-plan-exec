@@ -30,4 +30,4 @@ Inspect touched areas and 1–2 sibling features/components of the same archetyp
 Deliver your response via `send_message` with these exact sections:
 
 1. `## Checked` — `[SPEC_PATH]`, all repo rules/skills/manifests opened (noting any discovered outside `[AUTHORITATIVE_PATHS]`), and sibling/codebase files inspected.
-2. `## Findings` — Apply **design-first precedence**: if a proposed mechanism should be replaced by an existing primitive or sibling, drop micro-nits inside it. Suppress style, phrasing, and speculative edge-case nits. Output `LGTM` when there are zero material findings; otherwise output ONLY `[Blocker]` or `[Major]` findings with exact `file:line`, rule/skill, or manifest evidence.
+2. `## Findings` — Apply **design-first precedence**: if a proposed mechanism should be replaced by an existing primitive or sibling, drop micro-nits inside it. Suppress style, phrasing, and speculative edge-case nits. Output `LGTM` when there are zero material findings; otherwise output ONLY `[Blocker]` or `[Major]` findings citing exact Spec Section and verified `file:line`, rule/skill, or manifest evidence.

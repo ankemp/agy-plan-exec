@@ -11,13 +11,11 @@ Run an unconditional fresh-context Dual Goldfish review on an implementation pla
 
 ## 1. Resolve Target Plan
 
-Use the supplied `[plan]` path, or default to `<appDataDir>/brain/<conversation-id>/implementation_plan.md`. Read the target plan via `read_file`—if missing, report the path and stop.
-
-Resolve concrete absolute `[PLAN_PATH]`, optional `[SPEC_PATH]` (from `**Spec:**`), and `[AUTHORITATIVE_PATHS]` (`## Consulted Skills & Rules` merged with repo `AGENTS.md` and `.agents/rules/*.md`, excluding `design_spec.md`). If a referenced `**Spec:**` or authoritative path does not exist on disk, halt and report it (`UserFacing: true, RequestFeedback: false`).
+Use the supplied `[plan]` path, or default to `<appDataDir>/brain/<conversation-id>/implementation_plan.md`. Read the target plan via `read_file`—if missing or unreadable, report the path and stop.
 
 ## 2. Run Dual Goldfish & Triage
 
-Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and **bypass the Adaptive Gate**: execute Sections 2–4 unconditionally (parallel `plan-readiness-goldfish` + `codebase-reality-goldfish`, fail-closed status, design-first triage, disk-verified `FIX` patching, receipt-backed `CONTEST` on `[Major]` only, `ESCALATE` halt/resume, up to 2 convergence re-audits, and concise chat report).
+Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md), bypass Section 1's Adaptive Gate, and execute Sections 2–4 unconditionally.
 
 ## 3. Ready Handoff
 
