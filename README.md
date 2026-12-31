@@ -29,7 +29,7 @@ Instead of registering duplicate `/grill-me` or `/plan` slash commands, Planwave
 | Plan Review Reference | Shared reference | Defines the Structural Risk Adaptive Gate, Dual Goldfish dispatch, disk-verified patching, receipt-backed `CONTEST`, and convergence re-audits for `writing-plans` and `/plan-review`. | [`references/PLAN-REVIEW.md`](references/PLAN-REVIEW.md) |
 | Swarm Board Reference | Shared reference | Defines shared Swarm preflight, opt-in worker model routing, partial `[Tasks X-Y]` and cold-coordinator recovery, `plan.json` overview state, worker briefs, `[blocked]` handling, git recovery, and finalization (`walkthrough.md` review handoff with `<base-sha>..HEAD` and spec/plan paths, plus opt-in design promotion) for `/wave-exec` and `/serial-exec`. | [`references/SWARM-BOARD.md`](references/SWARM-BOARD.md) |
 
-Supporting files: [`plugin.json`](plugin.json) (manifest), [`assets/logo.svg`](assets/logo.svg) (`256×256` icon), and [`docs/index.html`](docs/index.html) (static overview site).
+Supporting files: [`plugin.json`](plugin.json) (manifest), [`CHANGELOG.md`](CHANGELOG.md) (release history), [`assets/logo.svg`](assets/logo.svg) (`256×256` icon), and [`docs/index.html`](docs/index.html) (static overview site).
 
 ## Optional Model Routing
 
