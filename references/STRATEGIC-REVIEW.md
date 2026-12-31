@@ -24,7 +24,7 @@ Then triage `## Findings`: apply **design-first precedence** (when a finding rep
 
 - **Answered already:** Settled by the conversation, repo rules, or verified codebase reality → patch `design_spec.md` inline (`UserFacing: false, RequestFeedback: false`).
 - **Declined:** Non-material or disproven by a concrete `file:line` or Tier-1 receipt → decline with that receipt and disclose any dismissed `[Blocker]`/`[Major]` in the final handoff. **Route any disputed `[Blocker]` citing a Tier-1 rule violation to `Theirs` (or fix the spec).**
-- **Theirs:** Requires a user decision—material spec gaps, `[LEGACY DRIFT]` fix-vs-contain calls, load-bearing `[UNVERIFIED]` assumptions, requested Tier-1 exceptions, or `ungrounded` findings (uncited/unconfirmable after disk check) → present once in a single message ranked most important first (**max 1 round of questions**).
+- **Theirs:** Requires a user decision—material spec gaps, undocumented peer splits or conflicting repo defaults, `[LEGACY DRIFT]` fix-vs-contain calls, load-bearing `[UNVERIFIED]` assumptions, requested Tier-1 exceptions, or `ungrounded` findings (uncited/unconfirmable after disk check) → present once in a single message ranked most important first (**max 1 round of questions**).
 
 ### Post-Triage Updates & Pivot Re-Audit
 - Record user-confirmed exclusions or accepted risks inline only **after** the user explicitly confirms them in chat.
@@ -32,6 +32,6 @@ Then triage `## Findings`: apply **design-first precedence** (when a finding rep
 
 ## 3. Ready Handoff
 
-Once review (and any single `"Theirs"` round / pivot re-audit) completes, apply final edits and update `**Status:**` via `edit_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary }` (per `rules/AGENTS.md`):
-- `**Status:** Ready` when review completed, or `**Status:** Ready (strategic review incomplete — strategic-zoom-out-goldfish not run)` with the `Reviewer Status` caveat in chat.
+Once review (and any single `"Theirs"` round / pivot re-audit) completes, apply final edits and update `**Status:**` and `**Strategic Audit:**` via `edit_file` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary }` (per `rules/AGENTS.md`):
+- `**Status:** Ready` and `**Strategic Audit:** Completed` when review completed, or `**Status:** Ready (strategic review incomplete — strategic-zoom-out-goldfish not run)` and `**Strategic Audit:** Not run` with the `Reviewer Status` caveat in chat.
 - Report a 1-line **Comprehension Check:** (`aligned`, `clarified mismatch`, or `not run`) and disclose any dismissed `[Blocker]`/`[Major]` findings with their 1-line receipt in chat alongside the handoff.

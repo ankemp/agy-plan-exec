@@ -22,10 +22,15 @@ Write bite-sized, **Zero-Decision** implementation plans for Swarm workers. Save
 Before drafting a single task, verify live codebase reality (delegate to `research` via `invoke_subagent(TypeName="research")` when inspecting `> 2` files; omit `Model` by default, or pass `Model: "flash"` / the user's requested model when the user asks for fast or tiered subagents):
 
 1. **Repo authority & manifests:** Read `AGENTS.md`, `.agents/rules/*.md`, stack-matched `.agents/skills/` (+ 1-hop domain references—never loading unrelated stacks), and relevant manifests/scripts (`package.json`, `build.gradle*`, `nx.json`, `tsconfig*`, `pyproject.toml`) to verify pinned versions, module boundaries, and real test/lint/build commands.
-2. **Live targets & sibling archetype:** Read every target `Modify:`/`Delete:` file, verify `Create:` paths do not already exist, and inspect **1–2 sibling features/components of the same archetype** so tasks reuse existing primitives and conventions rather than reinventing or copying legacy drift.
+2. **Live targets, intent-based reuse & peer divergence:**
+   - Read every target `Modify:`/`Delete:` file and verify `Create:` paths do not collide.
+   - Before proposing a new helper, base class, module, or test setup, run targeted `rg`/`git grep` searches by capability/intent across the repo to locate existing utilities and shared test infrastructure.
+   - Inspect **3–5 peers** across the target directory/repo (running `git log -n 3 --oneline -- <peer-paths>` when patterns diverge) rather than stopping at the first 1–2 alphabetically.
+   - Surface any undocumented competing pattern or conflicting repo default explicitly for user confirmation rather than silently copying one sibling; reserve `[LEGACY DRIFT: nearby <file:symbol> does X; <rule/skill> requires Y]` for Tier-1 rule conflicts.
 3. **Bridge `design_spec.md` (when present):**
    - Split multi-subsystem specs into separate `<slug>-implementation_plan.md` files.
    - Copy `## Authoritative Skills & Rules` verbatim into `## Consulted Skills & Rules` (adding any newly discovered repo rules/skills/1-hop references).
+   - Carry `**Strategic Audit:**` (`Completed`, `Skipped (Small change)`, or `Not run`) from `design_spec.md` into the plan header.
    - Resolve every `Left to Builder` item into concrete task contracts and carry all `Anti-Goals` and constraints into `## Global Constraints`.
 
 ## 3. Task Authoring
@@ -53,6 +58,8 @@ Fold setup and docs into the task whose deliverable needs them; split only where
 **Tech Stack:** [Key technologies/pinned major versions]
 
 **Spec:** [<abs-path-to-design_spec.md> OR None (direct /plan)]
+
+**Strategic Audit:** [<from spec: Completed | Skipped (Small change) | Not run> OR Pending (direct /plan)]
 
 ## Requirements (omit when **Spec:** links a design_spec.md)
 - [Concrete acceptance criteria, Non-Goals, and Anti-Goals]
@@ -96,7 +103,7 @@ Follow `rules/AGENTS.md` for `ArtifactMetadata` gating (`UserFacing: false, Requ
 
 1. **Spec-to-Plan Contradiction Check (when `**Spec:**` exists):** Diff the plan against `design_spec.md`. If contradictions or unapproved architectural additions exist, halt with `**Status:** Awaiting decisions (spec contradiction)` (`UserFacing: true, RequestFeedback: false`) until settled.
 2. **Adaptive Gate ([`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) Section 1):**
-   - **Below all thresholds (Small / Routine):** Run a quick inline check covering: (1) all `Modify:`/`Delete:` paths, `Create:` non-collision, and verification commands verified on disk; (2) Tier 1 rules + 1-hop references + sibling parity; (3) Zero-Decision contracts and type consistency; (4) spec/scope containment (no unrequested redesigns); (5) right-sized, falsifiable verification without bloat. Fix inline and note `/plan-review` is available on demand.
+   - **Below all thresholds (Small / Routine):** Run a quick inline check covering: (1) all `Modify:`/`Delete:` paths, `Create:` non-collision, and verification commands verified on disk; (2) Tier 1 rules + 1-hop references + intent-based reuse, shared test infrastructure, and peer-pattern alignment; (3) Zero-Decision contracts and type consistency; (4) spec/scope containment (no unrequested redesigns); (5) right-sized, falsifiable verification without bloat. Fix inline and note `/plan-review` is available on demand.
    - **Any threshold met (Substantial):** Read [`PLAN-REVIEW.md`](../../references/PLAN-REVIEW.md) and execute Sections 2–4 (Dual Goldfish dispatch, disk-verified patching, up to 2 convergence re-audits, and chat report).
 
 ## 5. Execution Handoff

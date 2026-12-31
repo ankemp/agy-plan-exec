@@ -15,7 +15,7 @@ Use this skill to clarify *what* the user wants, *why*, and *how* it fits the re
 Before your first question in an existing project, ground yourself in this order (delegate to `research` via `invoke_subagent(TypeName="research")` when inspecting `> 2` files; omit `Model` by default, or pass `Model: "flash"` / the user's requested model when the user asks for fast or tiered subagents):
 
 1. **Repo authority & manifests first:** Read `AGENTS.md`, `.agents/rules/*.md`, and stack-matched skills (`.agents/skills/` first, then global skills, following directly linked 1-hop domain references—never loading unrelated stacks), plus relevant manifests (`package.json`, `build.gradle*`, `nx.json`, `tsconfig*`, `pyproject.toml`) to verify pinned versions and boundaries.
-2. **Live code & sibling archetype check:** Inspect referenced code, shared test infrastructure, and **1–2 sibling features/components of the same archetype** so you reuse Tier-1-compliant patterns instead of inventing new ones. Cite concrete `file:symbol` evidence.
+2. **Live code, intent-based reuse & peer divergence:** Run targeted `rg`/`git grep` searches by capability/intent across the repo for existing utilities and shared test infrastructure, and inspect referenced code plus **3–5 peers** of the same archetype (running `git log -n 3 --oneline -- <peer-paths>` when patterns diverge) rather than stopping at the first 1–2 alphabetically. Cite concrete `file:symbol` evidence.
 3. **Tag unknowns & legacy drift:**
    - Mark unprovable external/runtime assumptions inline with `[UNVERIFIED: <what needs verifying>]` in your notes and `design_spec.md` (state them as plain assumptions in chat).
    - When nearby code conflicts with a Tier 1 rule/skill, record `[LEGACY DRIFT: nearby <file:symbol> does X; <rule/skill> requires Y]` and put fix-as-you-go vs. scoped exclusion on the table instead of copying legacy code.
@@ -46,13 +46,13 @@ If there is genuinely only one sensible way for a small change, state why altern
 ## 3. Size & Split the Work
 
 Classify the work explicitly once the approach is picked:
-- **Small change** (single-file tweak, narrow fix, settled approach): write a short `design_spec.md` (1–2 lines per section) straight to `**Status:** Ready` (`UserFacing: true, RequestFeedback: true`) for approval, skipping Strategic Goldfish.
-- **Project** (multi-component, architectural choice, new interface, cross-cutting refactor): write the full `design_spec.md` and run Strategic Goldfish before asking for approval.
+- **Small change** (single-file tweak, narrow fix, settled approach): write a short `design_spec.md` (1–2 lines per section) straight to `**Status:** Ready` with `**Strategic Audit:** Skipped (Small change)` (`UserFacing: true, RequestFeedback: true`) for approval, skipping Strategic Goldfish.
+- **Project** (multi-component, architectural choice, new interface, cross-cutting refactor): write the full `design_spec.md` with `**Strategic Audit:** Pending` and run Strategic Goldfish before asking for approval.
 - **Multiple independent subsystems:** Agree on an order and brainstorm one at a time, saving each to `<appDataDir>/brain/<conversation-id>/<slug>-design_spec.md` so specs never overwrite each other.
 
 ## 4. The Written Design (`design_spec.md`)
 
-Save strictly as a brain artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` (or `<slug>-design_spec.md`), keeping workspace git clean, with `**Status:**` right below the title and these sections:
+Save strictly as a brain artifact at `<appDataDir>/brain/<conversation-id>/design_spec.md` (or `<slug>-design_spec.md`), keeping workspace git clean, with `**Status:**` and `**Strategic Audit:**` right below the title and these sections:
 
 - `Intent & Why`
 - `Authoritative Skills & Rules` (exact paths consulted, including 1-hop delegated references — carried verbatim into `implementation_plan.md`)
