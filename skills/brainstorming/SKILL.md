@@ -12,7 +12,7 @@ Use this skill to clarify *what* the user wants, *why*, and *how* it fits the re
 
 ## 1. Look Before You Ask (`Tier 1 > Tier 2`)
 
-Before your first question in an existing project, ground yourself in this order:
+Before your first question in an existing project, ground yourself in this order (delegate to `research` via `invoke_subagent(TypeName="research")` when inspecting `> 2` files; omit `Model` by default, or pass `Model: "flash"` / the user's requested model when the user asks for fast or tiered subagents):
 
 1. **Repo authority & manifests first:** Read `AGENTS.md`, `.agents/rules/*.md`, and stack-matched skills (`.agents/skills/` first, then global skills, following directly linked 1-hop domain references—never loading unrelated stacks), plus relevant manifests (`package.json`, `build.gradle*`, `nx.json`, `tsconfig*`, `pyproject.toml`) to verify pinned versions and boundaries.
 2. **Live code & sibling archetype check:** Inspect referenced code, shared test infrastructure, and **1–2 sibling features/components of the same archetype** so you reuse Tier-1-compliant patterns instead of inventing new ones. Cite concrete `file:symbol` evidence.
@@ -28,7 +28,7 @@ Bring peer-level **Sharp Grilling Posture**:
 - **Direct technical voice:** State findings and proposals plainly—skip filler and process jargon.
 
 **How to run the conversation:**
-- **First message:** If the user gave a detailed request/spec, echo back its core shape + key codebase findings + any constraint/conflict/cheaper path you uncovered, invite corrections, and ask the single most impactful unsettled question. If their request is open-ended, ask one open question in their own terms explaining what the answer changes. If they didn't explicitly invoke brainstorming, close with a 1-line offer to dive straight in if they prefer.
+- **First message:** In an existing repository (detailed or open-ended request), open with a concise **3–5 bullet Current System Mental Model** citing `file:symbol` anchors plus any constraint, conflict, or cheaper path uncovered (echoing the request's core shape if detailed), invite corrections, and ask the single most impactful unsettled question. In a greenfield project, ask one open question in the user's own terms explaining what the answer changes (echoing the core shape first if given a detailed spec). When brainstorming was not explicitly invoked, close with a 1-line offer to dive straight in if they prefer.
 - **One question at a time, open-first on `why`:** Ask a question only when the answer changes what gets built and neither the request nor the repo answers it. Don't steer with option menus until intent (`why`) is clear. Once intent is clear, proposals they can correct often beat raw questions; if they hand you the "how", make sensible calls aligned with the repo and state them plainly.
 - **Play back periodically:** Summarize settled parts in plain prose as you go so misunderstandings surface early, separating user decisions from your proposals.
 - **Visuals selectively:** Use `generative_ui` (if available; otherwise concise ASCII/Mermaid) only when seeing beats reading—UI layouts, flows, architecture diagrams, or side-by-side options. Keep requirements and trade-offs in plain text.
@@ -56,7 +56,7 @@ Save strictly as a brain artifact at `<appDataDir>/brain/<conversation-id>/desig
 
 - `Intent & Why`
 - `Authoritative Skills & Rules` (exact paths consulted, including 1-hop delegated references — carried verbatim into `implementation_plan.md`)
-- `Behavior & Acceptance Criteria` (concrete observable outcomes, invariants that must always hold, and key boundary failure modes)
+- `Behavior & Acceptance Criteria` (concrete observable outcomes, **falsifiable proof an independent verifier can check without follow-up questions**, invariants that must always hold, and key boundary failure modes)
 - `Goals, Non-Goals & Anti-Goals` (what would make this a failure even if it technically works)
 - `Pre-Review Exclusions & Legacy Drift Decisions` (fix-as-you-go vs. contained/excluded; note explicitly user-confirmed exceptions)
 - `Constraints & [UNVERIFIED] Assumptions`
