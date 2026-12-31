@@ -1021,6 +1021,173 @@ p {
   font-weight: 600;
 }
 
+/* Goldfish Easter Egg */
+.brand-mark,
+.footer-brand img {
+  transition: transform 140ms var(--ease);
+}
+
+.brand-mark.is-nudged,
+.footer-brand img.is-nudged {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+.goldfish-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+  overflow: hidden;
+}
+
+.goldfish-swimmer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  filter: drop-shadow(0 6px 14px rgba(14, 165, 233, 0.28));
+  transition: filter 160ms var(--ease);
+}
+
+.goldfish-swimmer:hover {
+  filter: drop-shadow(0 8px 18px rgba(255, 140, 26, 0.42));
+}
+
+.goldfish-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.goldfish-swimmer[data-dir="-1"] .goldfish-svg {
+  transform: scaleX(-1);
+}
+
+.goldfish-bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-wave);
+  background: rgba(56, 189, 248, 0.16);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: goldfish-bubble-rise 1100ms var(--ease) forwards;
+}
+
+@keyframes goldfish-bubble-rise {
+  0% {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bx, 0px), -42px, 0) scale(1.25);
+  }
+}
+
+.goldfish-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+  width: min(360px, calc(100vw - 32px));
+  max-width: 360px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent-goldfish);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--menu-shadow);
+  color: var(--ink-body);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+}
+
+.goldfish-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.goldfish-toast-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goldfish-toast-icon {
+  display: block;
+  width: 28px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.goldfish-toast-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.goldfish-toast-lens {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent-goldfish);
+  line-height: 1.3;
+}
+
+.goldfish-toast-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.goldfish-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: auto;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.goldfish-toast-close:hover {
+  background-color: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.goldfish-toast-text {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 6px 0 0;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .stage-track {
@@ -1142,6 +1309,14 @@ p {
     flex: 1 1 auto;
     text-align: center;
   }
+
+  .goldfish-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    max-width: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1154,5 +1329,9 @@ p {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .goldfish-toast {
+    transform: none;
   }
 }
